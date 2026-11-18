@@ -19,32 +19,55 @@ final class GooglePlacesSearchTest extends TestCase
             ->assertSee('GOOGLE_PLACES_API_KEY');
     }
 
-    public function test_it_searches_google_places_without_persisting_results(): void
+    public function test_it_requires_location_before_searching_google_places(): void
+    {
+        config(['services.google_places.key' => 'test-key']);
+        Http::fake();
+
+        $this->get(route('restaurants.google'))
+            ->assertOk()
+            ->assertSee('Cần vị trí của bạn')
+            ->assertSee('Dùng vị trí hiện tại');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_it_finds_nearby_restaurants_from_the_users_location(): void
     {
         config(['services.google_places.key' => 'test-key']);
         Http::fake([
             'places.googleapis.com/*' => Http::response([
                 'places' => [[
-                    'id' => 'ChIJ-test',
-                    'displayName' => ['text' => 'Phở Việt Thật'],
-                    'formattedAddress' => '123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
-                    'googleMapsUri' => 'https://maps.google.com/?cid=123',
+                    'id' => 'ChIJ-nearby',
+                    'displayName' => ['text' => 'Quán chay gần đây'],
+                    'formattedAddress' => '10 Nguyễn Huệ, TP. Hồ Chí Minh',
+                    'location' => ['latitude' => 10.77695, 'longitude' => 106.70098],
+                    'googleMapsUri' => 'https://maps.google.com/?cid=nearby',
+                    'rating' => 4.6,
+                    'userRatingCount' => 321,
+                    'regularOpeningHours' => ['openNow' => true],
+                    'nationalPhoneNumber' => '0901 234 567',
+                    'websiteUri' => 'https://example.test',
+                    'primaryTypeDisplayName' => ['text' => 'Nhà hàng chay'],
                 ]],
-                'nextPageToken' => 'next-token',
             ]),
         ]);
 
-        $this->get(route('restaurants.google', ['q' => 'phở']))
-            ->assertOk()
-            ->assertSee('Phở Việt Thật')
-            ->assertSee('123 Nguyễn Huệ')
-            ->assertSee('next-token', false);
+        $this->get(route('restaurants.google', [
+            'latitude' => 10.7769,
+            'longitude' => 106.7009,
+            'radius' => 1500,
+            'preference' => 'vegetarian',
+        ]))->assertOk()
+            ->assertSee('Quán chay gần đây')
+            ->assertSee('4.6')
+            ->assertSee('Đang mở cửa');
 
         Http::assertSent(function ($request): bool {
-            return $request->url() === 'https://places.googleapis.com/v1/places:searchText'
-                && $request->hasHeader('X-Goog-Api-Key', 'test-key')
-                && str_contains($request->header('X-Goog-FieldMask')[0] ?? '', 'places.id')
-                && $request['textQuery'] === 'phở tại Thành phố Hồ Chí Minh';
+            return $request->url() === 'https://places.googleapis.com/v1/places:searchNearby'
+                && $request['includedTypes'] === ['vegetarian_restaurant', 'vegan_restaurant']
+                && $request['rankPreference'] === 'DISTANCE'
+                && data_get($request->data(), 'locationRestriction.circle.center.latitude') === 10.7769;
         });
 
         $this->assertDatabaseCount('restaurants', 0);

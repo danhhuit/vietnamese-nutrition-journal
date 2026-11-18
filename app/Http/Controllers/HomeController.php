@@ -14,6 +14,7 @@ use App\Services\NutritionSummary;
 use App\Services\RecommendationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 final class HomeController extends Controller
@@ -21,7 +22,12 @@ final class HomeController extends Controller
     public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations): View
     {
         if (! $request->user()) {
-            return view('welcome');
+            $catalogReady = Schema::hasTable('restaurants') && Schema::hasTable('dishes');
+
+            return view('welcome', [
+                'featuredRestaurants' => $catalogReady ? Restaurant::withCount('dishes')->orderByDesc('data_updated_at')->orderBy('name')->limit(8)->get() : collect(),
+                'promotedDishes' => $catalogReady ? Dish::orderByDesc('viewed_count')->orderBy('name')->limit(8)->get() : collect(),
+            ]);
         }
         $user = $request->user();
         $log = $user->dailyLogs()->with('entries')->whereDate('logged_on', today())->first()

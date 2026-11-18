@@ -1,0 +1,13 @@
+{
+    "Name": "Họ tên",
+    "Email": "Email",
+    "Password": "Mật khẩu",
+    "Confirm Password": "Xác nhận mật khẩu",
+    "Remember me": "Ghi nhớ đăng nhập",
+    "Forgot your password?": "Quên mật khẩu?",
+    "Log in": "Đăng nhập",
+    "Register": "Đăng ký",
+    "Already registered?": "Đã có tài khoản?",
+    "Reset Password": "Đặt lại mật khẩu",
+    "Email Password Reset Link": "Gửi liên kết đặt lại mật khẩu"
+}

@@ -1,0 +1,32 @@
+@php($restaurantCount = $featuredRestaurants->count())
+@php($dishCount = $promotedDishes->count())
+<section class="mt-12" aria-labelledby="featured-heading">
+    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Khám phá gần bạn</p><h2 id="featured-heading" class="mt-2 text-3xl font-extrabold">Quán ăn nổi bật</h2></div><a class="btn-secondary" href="{{ route('restaurants.index') }}">Xem tất cả quán</a></div>
+    @if($restaurantCount)
+        <div x-data="{ current: 0, timer: null, start(){ this.stop(); this.timer=setInterval(() => this.current=(this.current+1)%{{ $restaurantCount }}, 5500) }, stop(){ if(this.timer) clearInterval(this.timer) } }" x-init="start()" @mouseenter="stop()" @mouseleave="start()" class="relative overflow-hidden rounded-3xl border border-emerald-100 bg-white dark:border-emerald-950 dark:bg-zinc-900">
+            @foreach($featuredRestaurants as $index => $restaurant)
+                <article x-show="current === {{ $index }}" x-cloak x-transition.opacity.duration.500ms class="grid min-h-80 md:grid-cols-2">
+                    <img src="{{ $restaurant->image_url ?: '/images/slides/restaurant.svg' }}" alt="{{ $restaurant->name }}" class="h-64 w-full object-cover md:h-full" width="640" height="400">
+                    <div class="flex flex-col justify-center p-8 sm:p-10"><span class="badge w-fit">{{ $restaurant->area }}</span><h3 class="mt-4 text-3xl font-extrabold">{{ $restaurant->name }}</h3><p class="mt-3 text-zinc-600 dark:text-zinc-300">{{ $restaurant->address }}</p><p class="mt-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200">{{ $restaurant->dishes_count }} món đang giới thiệu</p><a class="btn mt-6 w-fit" href="{{ route('restaurants.show', $restaurant) }}">Xem quán và thực đơn</a></div>
+                </article>
+            @endforeach
+            <div class="absolute bottom-5 right-5 flex gap-2" role="tablist" aria-label="Chọn quán nổi bật">@foreach($featuredRestaurants as $index => $restaurant)<button type="button" @click="current={{ $index }}; start()" class="h-2.5 w-8 rounded-full bg-emerald-200 transition" :class="current === {{ $index }} ? 'bg-[#2A8627] w-12' : ''" aria-label="{{ $restaurant->name }}"></button>@endforeach</div>
+        </div>
+    @endif
+</section>
+
+<section class="mt-12" aria-labelledby="promoted-dishes-heading">
+    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Gợi ý hôm nay</p><h2 id="promoted-dishes-heading" class="mt-2 text-3xl font-extrabold">Món Việt được yêu thích</h2></div><a class="btn-secondary" href="{{ route('dishes.index') }}">Xem tất cả món</a></div>
+    @if($dishCount)
+        @php($promoImages = ['/images/promos/pho.svg','/images/promos/rice.svg','/images/promos/rolls.svg','/images/promos/banh-mi.svg'])
+        <div x-data="{ current: 0, timer: null, start(){ this.stop(); this.timer=setInterval(() => this.current=(this.current+1)%{{ $dishCount }}, 5000) }, stop(){ if(this.timer) clearInterval(this.timer) } }" x-init="start()" @mouseenter="stop()" @mouseleave="start()" class="relative overflow-hidden rounded-3xl bg-[#205f21] text-white">
+            @foreach($promotedDishes as $index => $dish)
+                <article x-show="current === {{ $index }}" x-cloak x-transition.opacity.duration.500ms class="grid min-h-80 items-center md:grid-cols-2">
+                    <div class="p-8 sm:p-10"><p class="text-sm font-bold uppercase tracking-widest text-emerald-100">Một khẩu phần {{ number_format($dish->serving_grams) }} g</p><h3 class="mt-3 text-4xl font-extrabold">{{ $dish->name }}</h3><p class="mt-4 max-w-xl text-emerald-50">{{ $dish->description }}</p><div class="mt-5 flex flex-wrap gap-2"><span class="rounded-full bg-white/15 px-3 py-1 text-sm">{{ number_format($dish->calories) }} Kcal</span><span class="rounded-full bg-white/15 px-3 py-1 text-sm">{{ number_format($dish->protein_g, 1) }} g protein</span></div><a class="mt-6 inline-flex rounded-lg bg-white px-5 py-3 font-bold text-emerald-900 transition hover:bg-emerald-50 hover:no-underline" href="{{ route('dishes.show', $dish) }}">Xem dinh dưỡng món</a></div>
+                    <img src="{{ $dish->image_url ?: $promoImages[$index % count($promoImages)] }}" alt="{{ $dish->name }}" class="h-64 w-full object-cover md:h-80" width="640" height="400">
+                </article>
+            @endforeach
+            <div class="absolute bottom-5 right-5 flex gap-2" role="tablist" aria-label="Chọn món quảng bá">@foreach($promotedDishes as $index => $dish)<button type="button" @click="current={{ $index }}; start()" class="h-2.5 w-8 rounded-full bg-white/35 transition" :class="current === {{ $index }} ? 'bg-white w-12' : ''" aria-label="{{ $dish->name }}"></button>@endforeach</div>
+        </div>
+    @endif
+</section>

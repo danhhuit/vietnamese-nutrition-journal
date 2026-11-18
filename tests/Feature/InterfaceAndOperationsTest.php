@@ -55,6 +55,62 @@ final class InterfaceAndOperationsTest extends TestCase
         $this->actingAs($admin)->get(route('admin.system.index'))->assertOk();
     }
 
+    public function test_admin_can_log_in_while_maintenance_mode_is_enabled(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'maintenance-admin@example.test',
+            'password' => 'AdminPassword123!',
+        ]);
+        Setting::create(['key' => 'maintenance_enabled', 'label' => 'Bảo trì', 'value' => '1', 'type' => 'boolean']);
+
+        $this->get(route('admin.system.index'))->assertRedirect(route('login'));
+        $this->get(route('login'))->assertOk();
+        $this->post(route('login'), [
+            'email' => $admin->email,
+            'password' => 'AdminPassword123!',
+        ])->assertRedirect(route('admin.system.index'));
+
+        $this->assertAuthenticatedAs($admin);
+        $this->get(route('admin.system.index'))->assertOk();
+    }
+
+    public function test_user_cards_have_individual_expand_controls(): void
+    {
+        $admin = User::factory()->admin()->create();
+        User::factory()->count(2)->create();
+
+        $this->actingAs($admin)->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('data-user-card', false)
+            ->assertSee('data-user-card-toggle', false);
+    }
+
+    public function test_failed_login_message_is_translated_in_vietnamese(): void
+    {
+        $this->from(route('login'))->post(route('login'), [
+            'email' => 'missing@example.test',
+            'password' => 'incorrect-password',
+        ])->assertRedirect(route('login'));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Thông tin đăng nhập không chính xác.')
+            ->assertDontSee('auth.failed');
+    }
+
+    public function test_home_page_contains_featured_restaurant_and_dish_carousels(): void
+    {
+        Restaurant::factory()->create(['name' => 'Quán nổi bật', 'normalized_name' => 'quan noi bat']);
+        Dish::factory()->create(['name' => 'Món quảng bá', 'normalized_name' => 'mon quang ba']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Quán ăn nổi bật')
+            ->assertSee('Món Việt được yêu thích')
+            ->assertSee('Quán nổi bật')
+            ->assertSee('Món quảng bá');
+    }
+
     public function test_admin_can_create_and_restore_a_json_backup(): void
     {
         Storage::fake('local');

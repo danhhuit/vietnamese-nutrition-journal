@@ -16,7 +16,10 @@ final class EnsureApplicationAvailable
             return $next($request);
         }
 
-        if ($request->user()?->isAdmin() || $request->is('admin/*') || $request->routeIs('login', 'logout', 'password.*')) {
+        $authenticationPath = $request->is('login', 'logout', 'forgot-password', 'reset-password/*')
+            || $request->routeIs('login', 'logout', 'password.*');
+
+        if ($request->user()?->isAdmin() || $request->is('admin', 'admin/*') || $authenticationPath) {
             return $next($request);
         }
 
