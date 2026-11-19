@@ -36,7 +36,7 @@
     </section>
 
     @unless($configured)
-        <div class="card border-amber-300 bg-amber-50 text-amber-950">Quản trị viên cần đặt <code>GOOGLE_PLACES_API_KEY</code> trong <code>.env</code> để bật tìm kiếm trực tiếp.</div>
+        <div class="card border-amber-300 bg-amber-50 text-amber-950">Quản trị viên cần đặt <code>GEOAPIFY_API_KEY</code> (khuyên dùng) hoặc <code>GOOGLE_PLACES_API_KEY</code> trong <code>.env</code> để bật tìm kiếm trực tiếp.</div>
     @endunless
 
     @if($error)<div class="card border-red-300 bg-red-50 text-red-900" role="alert">{{ $error }}</div>@endif
@@ -46,7 +46,14 @@
     @endif
 
     @if($configured && $hasLocation && !$error)
-        <div class="mb-4 flex items-center justify-between gap-3"><p class="font-semibold">{{ count($places) }} quán phù hợp gần bạn</p><span class="text-sm text-zinc-500">Powered by Google</span></div>
+        <div class="mb-4 flex items-center justify-between gap-3">
+            <p class="font-semibold">{{ count($places) }} quán phù hợp gần bạn</p>
+            @if($provider === 'geoapify')
+                <span class="text-sm text-zinc-500">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></span>
+            @else
+                <span class="text-sm text-zinc-500">Powered by Google</span>
+            @endif
+        </div>
         <div class="grid gap-5 md:grid-cols-2">
             @forelse($places as $place)
                 <article class="card flex flex-col">
@@ -60,7 +67,7 @@
                     </div>
                     @if($place['phone'])<p class="mt-3 text-sm"><strong>Điện thoại:</strong> {{ $place['phone'] }}</p>@endif
                     <div class="mt-auto flex flex-wrap gap-2 pt-5">
-                        @if($place['maps_url'])<a class="btn-secondary" href="{{ $place['maps_url'] }}" target="_blank" rel="noopener noreferrer">Mở Google Maps</a>@endif
+                        @if($place['maps_url'])<a class="btn-secondary" href="{{ $place['maps_url'] }}" target="_blank" rel="noopener noreferrer">Mở bản đồ</a>@endif
                         @if($place['website'])<a class="btn-secondary" href="{{ $place['website'] }}" target="_blank" rel="noopener noreferrer">Website</a>@endif
                     </div>
                 </article>
@@ -70,5 +77,5 @@
         </div>
     @endif
 
-    <p class="mt-8 text-xs text-zinc-500">Kết quả Google Nearby Search tối đa 20 quán mỗi lần. Loại hình quán chỉ là chỉ dấu; thông tin dinh dưỡng thực tế cần kiểm tra trong thực đơn trước khi chọn món.</p>
+    <p class="mt-8 text-xs text-zinc-500">Kết quả tìm kiếm trực tiếp tối đa 20 quán mỗi lần. Dữ liệu địa điểm có thể chưa đầy đủ; thông tin dinh dưỡng thực tế cần kiểm tra trong thực đơn trước khi chọn món.</p>
 </x-app-layout>

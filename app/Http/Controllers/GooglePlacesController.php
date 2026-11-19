@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\GooglePlacesService;
+use App\Services\NearbyPlacesService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
 
 final class GooglePlacesController extends Controller
 {
-    public function __invoke(Request $request, GooglePlacesService $places): View
+    public function __invoke(Request $request, NearbyPlacesService $places): View
     {
         $data = $request->validate([
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
@@ -17,7 +17,8 @@ final class GooglePlacesController extends Controller
             'radius' => ['nullable', 'integer', 'between:250,10000'],
             'preference' => ['nullable', 'in:vietnamese,vegetarian,healthy,seafood,all'],
         ]);
-        $configured = filled(config('services.google_places.key'));
+        $configured = $places->configured();
+        $provider = $places->provider();
         $hasLocation = isset($data['latitude'], $data['longitude']);
         $radius = (int) ($data['radius'] ?? 2000);
         $preference = (string) ($data['preference'] ?? ($request->user()?->healthProfile?->goal === 'lose' ? 'healthy' : 'vietnamese'));
@@ -34,6 +35,7 @@ final class GooglePlacesController extends Controller
 
         return view('catalog.google-places', [
             'configured' => $configured,
+            'provider' => $provider,
             'hasLocation' => $hasLocation,
             'places' => $results['places'],
             'latitude' => $data['latitude'] ?? null,

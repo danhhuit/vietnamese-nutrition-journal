@@ -91,12 +91,15 @@ DB_PORT=3306
 DB_DATABASE=nhat_ky_dinh_duong
 DB_USERNAME=root
 DB_PASSWORD=
+GEOAPIFY_API_KEY=
 GOOGLE_PLACES_API_KEY=
 ```
 
-`GOOGLE_PLACES_API_KEY` là tùy chọn. Để bật tìm quán trực tiếp, tạo API key phía server đã bật **Places API (New)** và giới hạn key theo API/IP phù hợp. Không đưa key vào JavaScript hay commit `.env`.
+Để bật tìm quán quanh vị trí hiện tại, tạo project miễn phí tại [Geoapify My Projects](https://myprojects.geoapify.com/), sao chép key vào `GEOAPIFY_API_KEY`, rồi chạy `php artisan config:clear`. Ứng dụng ưu tiên Geoapify; `GOOGLE_PLACES_API_KEY` chỉ là phương án dự phòng nếu chưa cấu hình Geoapify. Cả hai key chỉ được dùng phía server, không đưa vào JavaScript hay commit `.env`.
 
-Nếu Google trả `403 PERMISSION_DENIED`, kiểm tra trong đúng project chứa API key: Billing đã liên kết; **Places API (New)** đang ở trạng thái Enabled; API restriction của key có **Places API (New)**; application restriction dùng IP công khai của server cho lời gọi phía PHP (không dùng `127.0.0.1` hoặc HTTP referrer). Khi thử cục bộ có thể tạm bỏ application restriction để xác nhận cấu hình, sau đó bật lại giới hạn IP và quota.
+Geoapify Free hiện có hạn mức theo ngày và yêu cầu hiển thị ghi công Geoapify/nguồn dữ liệu; giao diện kết quả đã có dòng ghi công này. Nếu Geoapify trả `401/403`, kiểm tra key đã sao chép đầy đủ và restriction của key. Nếu trả `429`, kiểm tra Usage & statistics hoặc chờ hạn mức ngày mới.
+
+Nếu dùng Google và nhận `403 PERMISSION_DENIED`, kiểm tra trong đúng project chứa API key: Billing đã liên kết; **Places API (New)** đang ở trạng thái Enabled; API restriction của key có **Places API (New)**; application restriction dùng IP công khai của server cho lời gọi phía PHP (không dùng `127.0.0.1` hoặc HTTP referrer).
 
 ### 3. Tạo database, migration và seed tự động
 
@@ -155,14 +158,14 @@ Các bảng nghiệp vụ chính gồm `users`, `health_profiles`, `food_groups`
 - Hash mật khẩu, xác minh email/khôi phục mật khẩu theo Laravel, giới hạn đăng nhập của Breeze.
 - Header `nosniff`, chống iframe, referrer/permissions policy; escape Blade mặc định.
 - Không lưu bí mật trong repository; `.env` nằm trong `.gitignore`.
-- API key Google chỉ được gọi phía server; tọa độ người dùng và dữ liệu Places chỉ xử lý trong request hiện tại, không được lưu hàng loạt.
+- API key Geoapify/Google chỉ được gọi phía server; tọa độ người dùng và dữ liệu Places chỉ xử lý trong request hiện tại, không được lưu hàng loạt.
 - Admin có thể bật trang bảo trì HTTP 503, tạo/tải bản sao JSON và phục hồi sau khi nhập xác nhận `RESTORE`. Nên tải bản sao ra khỏi máy chủ định kỳ và chỉ giao quyền `manage_system` cho người tin cậy.
 
 ## Lưu ý trình duyệt
 
 - “Gần tôi nhất” cần quyền vị trí và hoạt động tốt nhất trên HTTPS hoặc localhost.
 - Nhắc nhở cần người dùng bấm “Cho phép thông báo”; trình duyệt có thể giới hạn thông báo nền.
-- Bản đồ nhúng dùng OpenStreetMap; nút chỉ đường mở Google Maps. Tìm kiếm Google Places trực tiếp chỉ hoạt động khi có `GOOGLE_PLACES_API_KEY`.
+- Bản đồ dùng OpenStreetMap. Tìm kiếm quán trực tiếp hoạt động với `GEOAPIFY_API_KEY` (ưu tiên) hoặc `GOOGLE_PLACES_API_KEY` (dự phòng).
 
 ## Giấy phép
 
