@@ -19,7 +19,7 @@ final class GooglePlacesService
      *
      * @return array{places: list<array<string, mixed>>}
      */
-    public function nearby(float $latitude, float $longitude, int $radius, string $preference): array
+    public function nearby(float $latitude, float $longitude, int $radius, string $preference, ?string $dish = null): array
     {
         $key = (string) config('services.google_places.key');
         if ($key === '') {

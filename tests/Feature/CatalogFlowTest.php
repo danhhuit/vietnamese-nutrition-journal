@@ -32,6 +32,9 @@ final class CatalogFlowTest extends TestCase
         $this->get("/dishes/{$dish->id}?grams=200")
             ->assertOk()
             ->assertSee('225')
-            ->assertSee('Phở Nhà');
+            ->assertSee('Phở Nhà')
+            ->assertSee('dark:bg-zinc-800')
+            ->assertSee('dark:text-zinc-100')
+            ->assertSee('Tìm quán quanh tôi');
     }
 }

@@ -27,19 +27,21 @@
         <form x-ref="locationForm" method="GET" action="{{ route('restaurants.google') }}" class="grid items-end gap-4 md:grid-cols-3">
             <input x-ref="latitude" type="hidden" name="latitude" value="{{ $latitude }}">
             <input x-ref="longitude" type="hidden" name="longitude" value="{{ $longitude }}">
+            @if($dish !== '')<input type="hidden" name="dish" value="{{ $dish }}">@endif
             <div><label class="label" for="nearby-preference">Nhu cầu của bạn</label><select id="nearby-preference" name="preference" class="input"><option value="vietnamese" @selected($preference === 'vietnamese')>Món Việt</option><option value="healthy" @selected($preference === 'healthy')>Ăn lành mạnh / giảm cân</option><option value="vegetarian" @selected($preference === 'vegetarian')>Món chay</option><option value="seafood" @selected($preference === 'seafood')>Hải sản</option><option value="all" @selected($preference === 'all')>Tất cả nhà hàng</option></select></div>
             <div><label class="label" for="nearby-radius">Bán kính tìm kiếm</label><select id="nearby-radius" name="radius" class="input">@foreach([500=>'500 m',1000=>'1 km',1500=>'1,5 km',2000=>'2 km',5000=>'5 km',10000=>'10 km'] as $value=>$label)<option value="{{ $value }}" @selected($radius === $value)>{{ $label }}</option>@endforeach</select></div>
             <button type="button" class="btn min-h-11" @click="locate()" :disabled="locating"><span x-show="!locating">Dùng vị trí hiện tại</span><span x-show="locating" x-cloak>Đang xác định vị trí...</span></button>
         </form>
-        <p x-show="locationError" x-cloak class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800" x-text="locationError" role="alert"></p>
+        <p x-show="locationError" x-cloak class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-100" x-text="locationError" role="alert"></p>
         @if($hasLocation)<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-200">Đã nhận vị trí. Kết quả được xếp từ gần đến xa trong bán kính {{ number_format($radius / 1000, 1, ',', '.') }} km.</p>@endif
+        @if($dish !== '')<p class="mt-2 text-sm text-zinc-700 dark:text-zinc-200">Đang ưu tiên tên quán có “<strong>{{ $dish }}</strong>”. Hãy kiểm tra thực đơn trước khi đến vì dữ liệu địa điểm không xác nhận món đang bán.</p>@endif
     </section>
 
     @unless($configured)
-        <div class="card border-amber-300 bg-amber-50 text-amber-950">Quản trị viên cần đặt <code>GEOAPIFY_API_KEY</code> (khuyên dùng) hoặc <code>GOOGLE_PLACES_API_KEY</code> trong <code>.env</code> để bật tìm kiếm trực tiếp.</div>
+        <div class="card border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Quản trị viên cần đặt <code>GEOAPIFY_API_KEY</code> (khuyên dùng) hoặc <code>GOOGLE_PLACES_API_KEY</code> trong <code>.env</code> để bật tìm kiếm trực tiếp.</div>
     @endunless
 
-    @if($error)<div class="card border-red-300 bg-red-50 text-red-900" role="alert">{{ $error }}</div>@endif
+    @if($error)<div class="card border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100" role="alert">{{ $error }}</div>@endif
 
     @if($configured && !$hasLocation && !$error)
         <div class="card text-center"><h2 class="text-xl font-bold">Cần vị trí của bạn</h2><p class="mt-2 text-zinc-600 dark:text-zinc-300">Chọn nhu cầu, bán kính rồi bấm “Dùng vị trí hiện tại”. Trình duyệt sẽ hỏi quyền trước khi gửi tọa độ.</p></div>
@@ -61,9 +63,9 @@
                     <p class="mt-3 text-sm">{{ $place['address'] }}</p>
                     <div class="mt-3 flex flex-wrap gap-2 text-sm">
                         @if($place['rating'] !== null)<span class="badge">{{ number_format($place['rating'], 1) }}/5 · {{ number_format($place['rating_count'] ?? 0) }} đánh giá</span>@endif
-                        @if($place['open_now'] === true)<span class="badge border-emerald-300 bg-emerald-100">Đang mở cửa</span>@elseif($place['open_now'] === false)<span class="badge border-red-200 bg-red-50 text-red-800">Đang đóng cửa</span>@endif
+                        @if($place['open_now'] === true)<span class="badge border-emerald-300 bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100">Đang mở cửa</span>@elseif($place['open_now'] === false)<span class="badge border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-100">Đang đóng cửa</span>@endif
                         @if($place['price_level'])<span class="badge">Mức giá: {{ $place['price_level'] }}</span>@endif
-                        @if($place['business_status'] && $place['business_status'] !== 'OPERATIONAL')<span class="badge border-amber-200 bg-amber-50 text-amber-900">Trạng thái: {{ $place['business_status'] === 'CLOSED_TEMPORARILY' ? 'Tạm đóng cửa' : 'Đã đóng cửa' }}</span>@endif
+                        @if($place['business_status'] && $place['business_status'] !== 'OPERATIONAL')<span class="badge border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Trạng thái: {{ $place['business_status'] === 'CLOSED_TEMPORARILY' ? 'Tạm đóng cửa' : 'Đã đóng cửa' }}</span>@endif
                     </div>
                     @if($place['phone'])<p class="mt-3 text-sm"><strong>Điện thoại:</strong> {{ $place['phone'] }}</p>@endif
                     <div class="mt-auto flex flex-wrap gap-2 pt-5">

@@ -17,7 +17,7 @@ final class GeoapifyPlacesService
      *
      * @return array{places: list<array<string, mixed>>}
      */
-    public function nearby(float $latitude, float $longitude, int $radius, string $preference): array
+    public function nearby(float $latitude, float $longitude, int $radius, string $preference, ?string $dish = null): array
     {
         $key = (string) config('services.geoapify.key');
         if ($key === '') {
@@ -36,6 +36,9 @@ final class GeoapifyPlacesService
 
         if ($conditions !== null) {
             $query['conditions'] = $conditions;
+        }
+        if ($dish !== null && trim($dish) !== '') {
+            $query['name'] = trim($dish);
         }
 
         try {

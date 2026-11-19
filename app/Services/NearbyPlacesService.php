@@ -28,11 +28,11 @@ final class NearbyPlacesService
     }
 
     /** @return array{places: list<array<string, mixed>>} */
-    public function nearby(float $latitude, float $longitude, int $radius, string $preference): array
+    public function nearby(float $latitude, float $longitude, int $radius, string $preference, ?string $dish = null): array
     {
         return match ($this->provider()) {
-            'geoapify' => $this->geoapify->nearby($latitude, $longitude, $radius, $preference),
-            'google' => $this->google->nearby($latitude, $longitude, $radius, $preference),
+            'geoapify' => $this->geoapify->nearby($latitude, $longitude, $radius, $preference, $dish),
+            'google' => $this->google->nearby($latitude, $longitude, $radius, $preference, $dish),
             default => ['places' => []],
         };
     }

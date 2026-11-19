@@ -1,4 +1,4 @@
-@props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
+@props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white text-zinc-950 dark:bg-zinc-900 dark:text-zinc-100'])
 
 @php
 $alignmentClasses = match ($align) {

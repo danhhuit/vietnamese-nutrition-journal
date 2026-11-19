@@ -15,7 +15,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-gray-900 antialiased">
+    <body class="font-sans text-zinc-950 antialiased dark:text-zinc-100">
         <div class="min-h-screen flex flex-col sm:justify-center items-center px-4 py-10 bg-emerald-50 dark:bg-zinc-950">
             <div>
                 <a href="/" class="text-lg font-bold text-[#2A8627] dark:text-emerald-300">Dinh dưỡng Việt</a>

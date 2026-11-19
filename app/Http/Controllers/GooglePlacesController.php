@@ -16,18 +16,20 @@ final class GooglePlacesController extends Controller
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'radius' => ['nullable', 'integer', 'between:250,10000'],
             'preference' => ['nullable', 'in:vietnamese,vegetarian,healthy,seafood,all'],
+            'dish' => ['nullable', 'string', 'max:100'],
         ]);
         $configured = $places->configured();
         $provider = $places->provider();
         $hasLocation = isset($data['latitude'], $data['longitude']);
         $radius = (int) ($data['radius'] ?? 2000);
         $preference = (string) ($data['preference'] ?? ($request->user()?->healthProfile?->goal === 'lose' ? 'healthy' : 'vietnamese'));
+        $dish = trim((string) ($data['dish'] ?? ''));
         $results = ['places' => []];
         $error = null;
 
         if ($configured && $hasLocation) {
             try {
-                $results = $places->nearby((float) $data['latitude'], (float) $data['longitude'], $radius, $preference);
+                $results = $places->nearby((float) $data['latitude'], (float) $data['longitude'], $radius, $preference, $dish ?: null);
             } catch (RuntimeException $exception) {
                 $error = $exception->getMessage();
             }
@@ -42,6 +44,7 @@ final class GooglePlacesController extends Controller
             'longitude' => $data['longitude'] ?? null,
             'radius' => $radius,
             'preference' => $preference,
+            'dish' => $dish,
             'error' => $error,
         ]);
     }

@@ -54,8 +54,10 @@ final class GooglePlacesSearchTest extends TestCase
             'longitude' => 106.7009,
             'radius' => 1500,
             'preference' => 'vietnamese',
+            'dish' => 'Bánh cuốn',
         ]))->assertOk()
             ->assertSee('Quán Việt gần đây')
+            ->assertSee('Bánh cuốn')
             ->assertSeeText('Powered by Geoapify')
             ->assertSeeText('OpenStreetMap contributors');
 
@@ -65,7 +67,8 @@ final class GooglePlacesSearchTest extends TestCase
             return str_starts_with($request->url(), 'https://api.geoapify.com/v2/places')
                 && ($query['apiKey'] ?? null) === 'geoapify-test-key'
                 && ($query['filter'] ?? null) === 'circle:106.7009,10.7769,1500'
-                && ($query['bias'] ?? null) === 'proximity:106.7009,10.7769';
+                && ($query['bias'] ?? null) === 'proximity:106.7009,10.7769'
+                && ($query['name'] ?? null) === 'Bánh cuốn';
         });
 
         $this->assertDatabaseCount('restaurants', 0);

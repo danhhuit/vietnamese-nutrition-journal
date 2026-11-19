@@ -50,13 +50,14 @@
             <div class="card">
                 <h2 class="font-bold">Có ở quán nào?</h2>
                 @forelse($dish->restaurants as $restaurant)
-                    <a class="mt-3 block rounded-xl bg-slate-50 p-3" href="{{ route('restaurants.show', $restaurant) }}">
+                    <a class="mt-3 block rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-zinc-950 transition hover:border-emerald-300 hover:bg-emerald-100 hover:no-underline dark:border-emerald-900 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-emerald-700 dark:hover:bg-zinc-700" href="{{ route('restaurants.show', $restaurant) }}">
                         <strong>{{ $restaurant->name }}</strong>
-                        <div>{{ $restaurant->pivot->price > 0 ? number_format($restaurant->pivot->price).'đ' : 'Chưa rõ giá' }} · {{ $restaurant->area }}</div>
+                        <div class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{{ $restaurant->pivot->price > 0 ? number_format($restaurant->pivot->price).'đ' : 'Chưa rõ giá' }} · {{ $restaurant->area }}</div>
                     </a>
                 @empty
-                    <p class="mt-2 text-slate-500">Chưa có quán bán món này.</p>
+                    <p class="mt-2 text-zinc-600 dark:text-zinc-300">Chưa có quán bán món này trong dữ liệu đã xác minh.</p>
                 @endforelse
+                <a class="btn-secondary mt-4 w-full" href="{{ route('restaurants.google', ['dish' => $dish->name, 'preference' => 'vietnamese']) }}">Tìm quán quanh tôi</a>
             </div>
 
             @auth
