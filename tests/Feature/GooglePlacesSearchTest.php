@@ -72,4 +72,27 @@ final class GooglePlacesSearchTest extends TestCase
 
         $this->assertDatabaseCount('restaurants', 0);
     }
+
+    public function test_permission_denied_is_shown_as_a_helpful_message_instead_of_a_server_error(): void
+    {
+        config(['services.google_places.key' => 'restricted-test-key']);
+        Http::fake([
+            'places.googleapis.com/*' => Http::response([
+                'error' => [
+                    'code' => 403,
+                    'message' => 'The caller does not have permission',
+                    'status' => 'PERMISSION_DENIED',
+                ],
+            ], 403),
+        ]);
+
+        $this->get(route('restaurants.google', [
+            'latitude' => 10.8268,
+            'longitude' => 106.6025,
+            'radius' => 2000,
+            'preference' => 'vietnamese',
+        ]))->assertOk()
+            ->assertSee('Google Places từ chối quyền truy cập')
+            ->assertDontSee('Internal Server Error');
+    }
 }

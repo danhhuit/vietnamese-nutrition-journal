@@ -96,6 +96,8 @@ GOOGLE_PLACES_API_KEY=
 
 `GOOGLE_PLACES_API_KEY` là tùy chọn. Để bật tìm quán trực tiếp, tạo API key phía server đã bật **Places API (New)** và giới hạn key theo API/IP phù hợp. Không đưa key vào JavaScript hay commit `.env`.
 
+Nếu Google trả `403 PERMISSION_DENIED`, kiểm tra trong đúng project chứa API key: Billing đã liên kết; **Places API (New)** đang ở trạng thái Enabled; API restriction của key có **Places API (New)**; application restriction dùng IP công khai của server cho lời gọi phía PHP (không dùng `127.0.0.1` hoặc HTTP referrer). Khi thử cục bộ có thể tạm bỏ application restriction để xác nhận cấu hình, sau đó bật lại giới hạn IP và quota.
+
 ### 3. Tạo database, migration và seed tự động
 
 ```powershell

@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
+use Throwable;
 
 final class GooglePlacesService
 {
@@ -52,15 +54,29 @@ final class GooglePlacesService
                     'X-Goog-FieldMask' => self::NEARBY_FIELD_MASK,
                 ])
                 ->timeout(10)
-                ->retry(2, 200)
+                ->retry(
+                    times: 2,
+                    sleepMilliseconds: 200,
+                    when: static fn (Throwable $exception): bool => $exception instanceof ConnectionException
+                        || ($exception instanceof RequestException && $exception->response->serverError()),
+                    throw: false,
+                )
                 ->post(self::NEARBY_ENDPOINT, $payload);
         } catch (ConnectionException $exception) {
             throw new RuntimeException('Không thể kết nối Google Places. Vui lòng thử lại sau.', previous: $exception);
         }
 
         if (! $response->successful()) {
-            report(new RuntimeException('Google Nearby Search response '.$response->status()));
-            throw new RuntimeException('Google Places tạm thời không khả dụng.');
+            $apiStatus = (string) $response->json('error.status', 'UNKNOWN');
+            report(new RuntimeException("Google Nearby Search response {$response->status()} ({$apiStatus})"));
+
+            throw new RuntimeException(match ($apiStatus) {
+                'PERMISSION_DENIED' => 'Google Places từ chối quyền truy cập. Hãy kiểm tra Billing, bật Places API (New), giới hạn API và IP được phép của API key.',
+                'RESOURCE_EXHAUSTED' => 'Google Places đã hết hạn mức truy vấn. Hãy kiểm tra quota và Billing trong Google Cloud.',
+                'INVALID_ARGUMENT' => 'Yêu cầu tìm kiếm chưa hợp lệ. Hãy chọn lại vị trí và bán kính.',
+                'UNAVAILABLE' => 'Google Places đang tạm thời gián đoạn. Vui lòng thử lại sau.',
+                default => 'Google Places tạm thời không khả dụng.',
+            });
         }
 
         $places = collect($response->json('places', []))->map(function (array $place) use ($latitude, $longitude): array {
