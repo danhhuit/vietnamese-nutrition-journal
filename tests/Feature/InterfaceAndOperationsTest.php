@@ -100,15 +100,34 @@ final class InterfaceAndOperationsTest extends TestCase
 
     public function test_home_page_contains_featured_restaurant_and_dish_carousels(): void
     {
-        Restaurant::factory()->create(['name' => 'Quán nổi bật', 'normalized_name' => 'quan noi bat']);
-        Dish::factory()->create(['name' => 'Món quảng bá', 'normalized_name' => 'mon quang ba']);
+        Restaurant::factory()->create(['name' => 'Bún Bò Huế Cô Như', 'normalized_name' => 'bun bo hue co nhu']);
+        Dish::factory()->create(['name' => 'Phở bò', 'normalized_name' => 'pho bo']);
 
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Quán ăn nổi bật')
             ->assertSee('Món Việt được yêu thích')
-            ->assertSee('Quán nổi bật')
-            ->assertSee('Món quảng bá');
+            ->assertSee('Bún Bò Huế Cô Như')
+            ->assertSee('Phở bò');
+    }
+
+    public function test_home_carousels_render_all_locally_supplied_food_and_restaurant_images(): void
+    {
+        Restaurant::factory()->count(7)->create();
+        Dish::factory()->count(12)->create();
+
+        $response = $this->get(route('home'))->assertOk();
+
+        foreach ([
+            'banh-trang-nuong.jpg', 'banh-mi.jpg', 'pho-bo.jpg', 'bun-thit-nuong.jpg',
+            'bun-dau-mam-tom.jpg', 'banh-xeo.jpg', 'banh-tet.jpg', 'banh-cuon.jpg',
+            'banh-canh.jpg', 'banh-khot.jpg', 'bun-bo.jpg', 'bun-mam.jpg',
+            'bun-bo-hue-co-nhu.jpg', 'quan-an-duong-pho.jpg', 'banh-cuon-tay-ho.jpg',
+            'banh-xeo-46a.jpg', 'bo-kho-ganh.jpg', 'com-tam-ba-ghien.jpg', 'pho-196.jpg',
+        ] as $image) {
+            self::assertFileExists(public_path('images/slides/'.$image));
+            $response->assertSee('/images/slides/'.$image, false);
+        }
     }
 
     public function test_admin_can_create_and_restore_a_json_backup(): void

@@ -2,6 +2,8 @@
 
 Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện tối giản dùng Inter và màu chủ đạo `#2A8627`, thanh giới thiệu 5 ảnh tự chạy, footer, chế độ sáng/tối và lựa chọn tiếng Việt/Anh. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
 
+Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng cung cấp, được lưu cục bộ trong `public/images/slides`. Slider đầu trang dùng 5 ảnh, carousel món dùng 12 ảnh và carousel quán dùng 7 ảnh nên không phụ thuộc dịch vụ ảnh bên ngoài. Mục **Yêu thích** nằm trên navbar của người dùng; trang hồ sơ người dùng chỉ giữ lối tắt **Hồ sơ thể trạng**, còn Admin không hiển thị các tiện ích dinh dưỡng dành cho người dùng.
+
 > Một số thực phẩm đã được đối chiếu với bảng thành phần 2017 theo mã và trang PDF. Các dòng khác và dinh dưỡng món vẫn là ước tính minh họa. Quán có địa chỉ được kiểm tra qua Michelin Guide; giá chưa xác minh không được hiển thị thành giá thật.
 
 ## Công nghệ
@@ -145,7 +147,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh tại thời điểm bàn giao: 55 test, 201 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm.
+Kết quả xác minh tại thời điểm bàn giao: 61 test, 268 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm.
 
 ## Cấu trúc dữ liệu
 

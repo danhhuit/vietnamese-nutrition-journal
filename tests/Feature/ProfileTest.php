@@ -21,6 +21,35 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_user_profile_only_keeps_health_tools_and_moves_favorites_to_navigation(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('profile.edit'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Dinh dưỡng & tiện ích', false)
+            ->assertSee('Hồ sơ thể trạng')
+            ->assertDontSee('Ngôn ngữ &amp; giao diện', false);
+
+        self::assertSame(2, substr_count($response->getContent(), route('favorites.index')));
+    }
+
+    public function test_admin_profile_hides_user_nutrition_and_interface_setting_sections(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('profile.edit'));
+
+        $response
+            ->assertOk()
+            ->assertDontSee('Dinh dưỡng & tiện ích', false)
+            ->assertDontSee('Hồ sơ thể trạng')
+            ->assertDontSee('Ngôn ngữ &amp; giao diện', false)
+            ->assertDontSee(route('favorites.index'), false);
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();

@@ -23,10 +23,12 @@ final class HomeController extends Controller
     {
         if (! $request->user()) {
             $catalogReady = Schema::hasTable('restaurants') && Schema::hasTable('dishes');
+            $restaurantNames = collect(config('home_media.restaurants'))->pluck('restaurant')->filter()->all();
+            $dishNames = collect(config('home_media.dishes'))->pluck('dish')->filter()->all();
 
             return view('welcome', [
-                'featuredRestaurants' => $catalogReady ? Restaurant::withCount('dishes')->orderByDesc('data_updated_at')->orderBy('name')->limit(8)->get() : collect(),
-                'promotedDishes' => $catalogReady ? Dish::orderByDesc('viewed_count')->orderBy('name')->limit(8)->get() : collect(),
+                'featuredRestaurants' => $catalogReady ? Restaurant::withCount('dishes')->whereIn('name', $restaurantNames)->get() : collect(),
+                'promotedDishes' => $catalogReady ? Dish::whereIn('name', $dishNames)->get() : collect(),
             ]);
         }
         $user = $request->user();
