@@ -4,7 +4,7 @@
 
 Tài liệu: [Laravel](https://laravel.com/docs) · [Geoapify Places API](https://apidocs.geoapify.com/docs/places/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Alpine.js](https://alpinejs.dev/start-here)
 
-Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English (một số nội dung nghiệp vụ vẫn đang được dịch).
+Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều hướng, thông báo nghiệp vụ, cảnh báo dinh dưỡng và nhãn báo cáo PDF có bản dịch tương ứng; tên riêng và tên món trong dữ liệu được giữ nguyên.
 
 ## Cập nhật vận hành tháng 12/2026
 
@@ -13,9 +13,10 @@ Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English (một số
 - Xuất PDF chỉ chấp nhận khoảng tối đa 90 ngày mỗi lần. Nhật ký đã lưu tên, kcal và macro tại thời điểm ghi; khóa ngoại món/thực phẩm cho phép xóa nhưng vẫn giữ snapshot. Tài khoản mới chưa có hồ sơ thể trạng được hướng dẫn thiết lập trước khi cá nhân hóa.
 - Seeder tạo ba nhóm quyền mẫu: Super Admin, Biên tập viên và Kiểm toán viên. Route tìm quán có giới hạn tốc độ; bảng nhật ký đã có unique index `(user_id, logged_on)` và các cột tên không dấu đã có index.
 - Huy hiệu nguồn ở trang chi tiết thực phẩm phân biệt dữ liệu đã đối chiếu đầy đủ với dữ liệu ước tính hoặc đối chiếu một phần.
-- Nút gửi biểu mẫu được vô hiệu hóa trong lúc đang xử lý để giảm thao tác gửi trùng; trang GPS đã có trạng thái đang định vị và nút bị vô hiệu hóa khi chờ quyền vị trí.
+- Ghi nhanh món, đổi trạng thái yêu thích và thêm/bớt nước dùng `fetch()` với CSRF, cập nhật ngay calo, tỷ lệ macro, nước và cảnh báo; form HTML vẫn hoạt động khi JavaScript tắt. Nút gửi được khóa trong lúc xử lý; danh sách món/thực phẩm và tìm quán hiển thị loading skeleton.
+- Dashboard Admin cache số liệu tổng quan 30 phút và xóa cache ngay khi bản ghi người dùng, thực phẩm, món, quán hoặc nhật ký thay đổi. Thông báo nghiệp vụ, lỗi API và backup/restore cùng nhãn PDF được dịch qua `lang/vi.json` và `lang/en.json`.
 
-Các việc cần phát triển tiếp: thao tác ghi nhanh, yêu thích và nước qua `fetch()` để cập nhật biểu đồ tức thời; dịch đầy đủ nội dung nghiệp vụ và PDF; loading skeleton cho truy vấn mạng; cache thống kê Admin với cơ chế vô hiệu hóa khi mọi nguồn dữ liệu thay đổi. Các chức năng này chưa được tính là hoàn thành.
+Giới hạn hiện tại: tên thực phẩm, món ăn và quán trong dữ liệu mẫu là tên tiếng Việt; báo cáo PDF tiếng Anh giữ nguyên các tên riêng này. Tìm quán trực tiếp cần API key hợp lệ và quota từ nhà cung cấp.
 
 Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện tối giản dùng Inter và màu chủ đạo `#2A8627`, thanh giới thiệu 5 ảnh tự chạy, footer, chế độ sáng/tối và lựa chọn tiếng Việt/Anh. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
 
@@ -142,6 +143,14 @@ php artisan serve
 
 Mở `http://127.0.0.1:8000`. Nếu đã tạo virtual host Laragon trỏ document root đến thư mục `public`, dùng địa chỉ trong `APP_URL`.
 
+Nếu cấu hình `MAIL_MAILER=smtp`, mở thêm **một terminal chạy song song** để xử lý hàng đợi email xác minh và đặt lại mật khẩu:
+
+```powershell
+php artisan queue:work
+```
+
+Giữ terminal này chạy khi thử các chức năng gửi email. Với `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log`.
+
 Khi phát triển giao diện:
 
 ```powershell
@@ -164,7 +173,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh sau cập nhật: 63 test, 274 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
+Kết quả xác minh sau cập nhật: 66 test, 302 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
 
 ## Cấu trúc dữ liệu
 

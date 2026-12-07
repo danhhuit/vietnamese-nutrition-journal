@@ -33,7 +33,7 @@ final class TaxonomyController extends Controller
         }
         $model->fill($data)->save();
 
-        return back()->with('status', 'Đã lưu danh mục.');
+        return back()->with('status', __('Đã lưu danh mục.'));
     }
 
     public function destroy(string $type, int $id): RedirectResponse
@@ -42,6 +42,6 @@ final class TaxonomyController extends Controller
         abort_unless(isset($map[$type]), 404);
         $map[$type]::findOrFail($id)->delete();
 
-        return back()->with('status', 'Đã xóa danh mục.');
+        return back()->with('status', __('Đã xóa danh mục.'));
     }
 }

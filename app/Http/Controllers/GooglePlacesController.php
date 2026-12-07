@@ -33,7 +33,7 @@ final class GooglePlacesController extends Controller
                 $results = $places->nearby((float) $data['latitude'], (float) $data['longitude'], $radius, $preference, $dish ?: null);
             } catch (RuntimeException $exception) {
                 report($exception);
-                $error = $exception->getMessage().' Danh sách bên dưới là quán tham khảo trong ứng dụng; vui lòng kiểm tra địa chỉ trước khi đến.';
+                $error = $exception->getMessage().' '.__('Danh sách bên dưới là quán tham khảo trong ứng dụng; vui lòng kiểm tra địa chỉ trước khi đến.');
                 $results['places'] = Restaurant::query()->orderBy('name')->limit(12)->get()->map(fn (Restaurant $restaurant): array => [
                     'id' => 'local-'.$restaurant->id,
                     'name' => $restaurant->name,
@@ -45,7 +45,7 @@ final class GooglePlacesController extends Controller
                     'open_now' => null,
                     'phone' => null,
                     'website' => null,
-                    'type' => 'Quán tham khảo',
+                    'type' => __('Quán tham khảo'),
                     'business_status' => null,
                     'distance_m' => null,
                 ])->all();

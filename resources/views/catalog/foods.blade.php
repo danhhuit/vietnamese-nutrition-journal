@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">{{ __('Tra cứu thực phẩm') }}</h1><p class="text-sm text-zinc-500">{{ __('Giá trị trên 100g phần ăn được') }}</p></x-slot>
-    <form class="card mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4" action="{{ route('foods.index') }}">
+    <form data-list-filter class="card mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4" action="{{ route('foods.index') }}">
         <div><label class="label" for="food-query">{{ __('Từ khóa') }}</label><input id="food-query" name="q" class="input" value="{{ request('q') }}" placeholder="{{ __('Tên thực phẩm, có thể không dấu') }}"></div>
         <div><label class="label" for="food-origin">{{ __('Nguồn gốc') }}</label><select id="food-origin" name="origin" class="input"><option value="">{{ __('Tất cả') }}</option>@foreach(['plant'=>'Thực vật','animal'=>'Động vật','mixed'=>'Hỗn hợp'] as $key=>$label)<option value="{{ $key }}" @selected(request('origin') === $key)>{{ __($label) }}</option>@endforeach</select></div>
         <div><label class="label" for="food-group">{{ __('Nhóm thực phẩm') }}</label><select id="food-group" name="group" class="input"><option value="">{{ __('Tất cả nhóm') }}</option>@foreach($groups as $group)<option value="{{ $group->id }}" @selected((int) request('group') === $group->id)>{{ $group->name_vi }}</option>@endforeach</select></div>
@@ -8,6 +8,7 @@
         <div><label class="label" for="food-sort">{{ __('Sắp xếp') }}</label><select id="food-sort" name="sort" class="input"><option value="name_asc">{{ __('Tên A–Z') }}</option><option value="name_desc" @selected(request('sort') === 'name_desc')>{{ __('Tên Z–A') }}</option>@foreach(['calories_asc'=>'Năng lượng tăng dần','calories_desc'=>'Năng lượng giảm dần','protein_desc'=>'Protein giảm dần','fat_desc'=>'Chất béo giảm dần','carb_desc'=>'Carbohydrate giảm dần','fiber_desc'=>'Chất xơ giảm dần','calcium_desc'=>'Canxi giảm dần','iron_desc'=>'Sắt giảm dần','sodium_desc'=>'Natri giảm dần','potassium_desc'=>'Kali giảm dần'] as $key=>$label)<option value="{{ $key }}" @selected(request('sort') === $key)>{{ __($label) }}</option>@endforeach</select></div>
         <div class="flex items-end gap-2"><button class="btn">{{ __('Tìm kiếm') }}</button><a class="btn-secondary" href="{{ route('foods.index') }}">{{ __('Làm mới') }}</a></div>
     </form>
+    <div data-list-skeleton hidden class="mb-4 hidden grid animate-pulse gap-4 sm:grid-cols-2" role="status" aria-label="Đang lọc thực phẩm"><div class="h-40 rounded-xl bg-emerald-100 dark:bg-zinc-800"></div><div class="h-40 rounded-xl bg-emerald-100 dark:bg-zinc-800"></div></div>
     <div class="grid gap-6 lg:grid-cols-2">
         <section><h2 class="mb-4 text-lg font-semibold">{{ trans_choice(':count kết quả', $foods->total(), ['count' => $foods->total()]) }}</h2><div class="table-wrap"><table class="table"><thead><tr><th>{{ __('Mã') }}</th><th>{{ __('Nhóm') }}</th><th>{{ __('Thực phẩm') }}</th><th>Kcal</th></tr></thead><tbody>
             @forelse($foods as $food)

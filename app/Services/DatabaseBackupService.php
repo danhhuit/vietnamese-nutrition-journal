@@ -41,17 +41,17 @@ final class DatabaseBackupService
     {
         $decoded = json_decode($file->getContent(), true, 512, JSON_THROW_ON_ERROR);
         if (($decoded['format'] ?? null) !== 'nutrition-diary-backup' || ($decoded['version'] ?? null) !== 1 || ! is_array($decoded['tables'] ?? null)) {
-            throw ValidationException::withMessages(['backup' => 'Tệp sao lưu không đúng định dạng của ứng dụng.']);
+            throw ValidationException::withMessages(['backup' => __('Tệp sao lưu không đúng định dạng của ứng dụng.')]);
         }
 
         $tables = $decoded['tables'];
         foreach (self::TABLES as $table) {
             if (! isset($tables[$table]) || ! is_array($tables[$table])) {
-                throw ValidationException::withMessages(['backup' => "Tệp sao lưu thiếu bảng {$table}."]);
+                throw ValidationException::withMessages(['backup' => __('Tệp sao lưu thiếu bảng :table.', ['table' => $table])]);
             }
         }
         if (! collect($tables['users'])->contains(fn (mixed $user): bool => is_array($user) && ($user['role'] ?? null) === 'admin')) {
-            throw ValidationException::withMessages(['backup' => 'Tệp sao lưu phải chứa ít nhất một tài khoản quản trị.']);
+            throw ValidationException::withMessages(['backup' => __('Tệp sao lưu phải chứa ít nhất một tài khoản quản trị.')]);
         }
 
         Schema::disableForeignKeyConstraints();

@@ -34,7 +34,7 @@ final class DishController extends Controller
         $dish = Dish::create($this->validated($request, new Dish));
         $this->sync($request, $dish);
 
-        return redirect()->route('admin.dishes.index')->with('status', 'Đã thêm món ăn.');
+        return redirect()->route('admin.dishes.index')->with('status', __('Đã thêm món ăn.'));
     }
 
     public function update(Request $request, Dish $dish): RedirectResponse
@@ -42,14 +42,14 @@ final class DishController extends Controller
         $dish->update($this->validated($request, $dish));
         $this->sync($request, $dish);
 
-        return redirect()->route('admin.dishes.index')->with('status', 'Đã cập nhật món ăn.');
+        return redirect()->route('admin.dishes.index')->with('status', __('Đã cập nhật món ăn.'));
     }
 
     public function destroy(Dish $dish): RedirectResponse
     {
         $dish->delete();
 
-        return back()->with('status', 'Đã xóa món ăn.');
+        return back()->with('status', __('Đã xóa món ăn.'));
     }
 
     private function form(Dish $dish): View

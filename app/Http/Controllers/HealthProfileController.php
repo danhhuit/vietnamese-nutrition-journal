@@ -25,7 +25,7 @@ final class HealthProfileController extends Controller
         $profile = $request->user()->healthProfile()->updateOrCreate([], array_merge(collect($data)->except('allergy_ids')->all(), ['daily_calorie_target' => $metrics['daily_calories'], 'protein_target_g' => $metrics['protein_g'], 'fat_target_g' => $metrics['fat_g'], 'carb_target_g' => $metrics['carb_g']]));
         $profile->allergies()->sync($data['allergy_ids'] ?? []);
 
-        return back()->with('status', 'Đã cập nhật hồ sơ và hạn mức dinh dưỡng.');
+        return back()->with('status', __('Đã cập nhật hồ sơ và hạn mức dinh dưỡng.'));
     }
 
     public function preferences(Request $request): RedirectResponse
@@ -33,6 +33,6 @@ final class HealthProfileController extends Controller
         $data = $request->validate(['locale' => ['required', 'in:vi,en'], 'dark_mode' => ['nullable', 'boolean']]);
         $request->user()->update(['locale' => $data['locale'], 'dark_mode' => $request->boolean('dark_mode')]);
 
-        return back()->with('status', 'Đã cập nhật ngôn ngữ và giao diện.');
+        return back()->with('status', __('Đã cập nhật ngôn ngữ và giao diện.'));
     }
 }

@@ -55,6 +55,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::patch('/journal/entries/{entry}', [JournalController::class, 'update'])->name('journal.update');
     Route::delete('/journal/entries/{entry}', [JournalController::class, 'destroy'])->name('journal.destroy');
     Route::post('/journal/water', [JournalController::class, 'water'])->name('journal.water');
+    Route::delete('/journal/water', [JournalController::class, 'removeWater'])->name('journal.water.remove');
     Route::post('/journal/weight', [JournalController::class, 'weight'])->name('journal.weight');
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/favorites/{type}/{id}', [FavoriteController::class, 'toggle'])->whereIn('type', ['dish', 'food', 'restaurant'])->name('favorites.toggle');

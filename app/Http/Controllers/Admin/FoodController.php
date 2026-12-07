@@ -30,14 +30,14 @@ final class FoodController extends Controller
     {
         Food::create($this->validated($request, new Food));
 
-        return redirect()->route('admin.foods.index')->with('status', 'Đã thêm thực phẩm.');
+        return redirect()->route('admin.foods.index')->with('status', __('Đã thêm thực phẩm.'));
     }
 
     public function update(Request $request, Food $food): RedirectResponse
     {
         $food->update($this->validated($request, $food));
 
-        return redirect()->route('admin.foods.index')->with('status', 'Đã cập nhật thực phẩm.');
+        return redirect()->route('admin.foods.index')->with('status', __('Đã cập nhật thực phẩm.'));
     }
 
     public function destroy(Food $food): RedirectResponse
@@ -45,7 +45,7 @@ final class FoodController extends Controller
         abort_if($food->dishes()->exists(), 422, 'Thực phẩm đang được dùng trong món ăn.');
         $food->delete();
 
-        return back()->with('status', 'Đã xóa thực phẩm.');
+        return back()->with('status', __('Đã xóa thực phẩm.'));
     }
 
     private function validated(Request $request, Food $food): array

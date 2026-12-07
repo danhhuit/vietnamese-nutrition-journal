@@ -17,7 +17,7 @@ final class SystemController extends Controller
     {
         return view('admin.system', [
             'maintenanceEnabled' => Setting::boolean('maintenance_enabled'),
-            'maintenanceMessage' => Setting::text('maintenance_message', 'Hệ thống đang bảo trì. Vui lòng quay lại sau.'),
+            'maintenanceMessage' => Setting::text('maintenance_message', __('Hệ thống đang bảo trì. Vui lòng quay lại sau.')),
             'backups' => $backups->files(),
         ]);
     }
@@ -31,14 +31,14 @@ final class SystemController extends Controller
         Setting::updateOrCreate(['key' => 'maintenance_enabled'], ['label' => 'Chế độ bảo trì', 'type' => 'boolean', 'value' => $request->boolean('enabled') ? '1' : '0']);
         Setting::updateOrCreate(['key' => 'maintenance_message'], ['label' => 'Thông báo bảo trì', 'type' => 'text', 'value' => $data['message']]);
 
-        return back()->with('status', $request->boolean('enabled') ? 'Đã bật chế độ bảo trì.' : 'Đã mở lại ứng dụng.');
+        return back()->with('status', $request->boolean('enabled') ? __('Đã bật chế độ bảo trì.') : __('Đã mở lại ứng dụng.'));
     }
 
     public function backup(DatabaseBackupService $backups): RedirectResponse
     {
         $backups->create();
 
-        return back()->with('status', 'Đã tạo bản sao lưu dữ liệu.');
+        return back()->with('status', __('Đã tạo bản sao lưu dữ liệu.'));
     }
 
     public function download(string $file): BinaryFileResponse
@@ -56,6 +56,6 @@ final class SystemController extends Controller
         ]);
         $backups->restore($data['backup']);
 
-        return redirect()->route('admin.system.index')->with('status', 'Đã phục hồi dữ liệu từ bản sao lưu.');
+        return redirect()->route('admin.system.index')->with('status', __('Đã phục hồi dữ liệu từ bản sao lưu.'));
     }
 }

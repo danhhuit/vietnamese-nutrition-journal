@@ -32,6 +32,7 @@
             <div><label class="label" for="nearby-radius">Bán kính tìm kiếm</label><select id="nearby-radius" name="radius" class="input">@foreach([500=>'500 m',1000=>'1 km',1500=>'1,5 km',2000=>'2 km',5000=>'5 km',10000=>'10 km'] as $value=>$label)<option value="{{ $value }}" @selected($radius === $value)>{{ $label }}</option>@endforeach</select></div>
             <button type="button" class="btn min-h-11" @click="locate()" :disabled="locating"><span x-show="!locating">Dùng vị trí hiện tại</span><span x-show="locating" x-cloak>Đang xác định vị trí...</span></button>
         </form>
+        <div x-show="locating" x-cloak class="mt-5 grid animate-pulse gap-3 md:grid-cols-2" role="status" aria-label="Đang tìm quán"><div class="h-28 rounded-xl bg-emerald-100 dark:bg-zinc-700"></div><div class="h-28 rounded-xl bg-emerald-100 dark:bg-zinc-700"></div></div>
         <p x-show="locationError" x-cloak class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-100" x-text="locationError" role="alert"></p>
         @if($hasLocation)<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-200">Đã nhận vị trí. Kết quả được xếp từ gần đến xa trong bán kính {{ number_format($radius / 1000, 1, ',', '.') }} km.</p>@endif
         @if($dish !== '')<p class="mt-2 text-sm text-zinc-700 dark:text-zinc-200">Đang ưu tiên tên quán có “<strong>{{ $dish }}</strong>”. Hãy kiểm tra thực đơn trước khi đến vì dữ liệu địa điểm không xác nhận món đang bán.</p>@endif

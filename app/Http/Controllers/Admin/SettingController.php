@@ -24,6 +24,6 @@ final class SettingController extends Controller
         }
         Cache::forget('nutrition:settings:numbers');
 
-        return back()->with('status', 'Đã cập nhật công thức và ngưỡng.');
+        return back()->with('status', __('Đã cập nhật công thức và ngưỡng.'));
     }
 }

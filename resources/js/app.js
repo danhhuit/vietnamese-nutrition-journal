@@ -7,6 +7,7 @@ window.Alpine = Alpine;
 window.Chart = Chart;
 
 Alpine.start();
+Alpine.store('nutrition', { isLoading: false, totals: {}, macroPercent: {}, waterTotal: 0, warnings: [] });
 
 window.toggleNutritionTheme = () => {
     const dark = !document.documentElement.classList.contains('dark');
@@ -15,14 +16,98 @@ window.toggleNutritionTheme = () => {
 };
 
 const loadingOverlay = () => document.getElementById('global-loading');
+document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-nutrition-ajax]') || !form.checkValidity()) return;
+    event.preventDefault();
+    if (form.dataset.submitting === 'true') return;
+    form.dataset.submitting = 'true';
+    Alpine.store('nutrition').isLoading = true;
+    const button = form.querySelector('button[type="submit"], button:not([type])');
+    if (button) button.disabled = true;
+    try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(form.action, {
+            method: form.method,
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat().join(' ') || 'Không thể lưu dữ liệu.');
+        document.querySelectorAll('[data-nutrition-value]').forEach((node) => {
+            const key = node.dataset.nutritionValue;
+            if (data.totals?.[key] !== undefined) node.textContent = data.totals[key];
+            if (key === 'water_total' && data.water_total !== undefined) node.textContent = data.water_total;
+        });
+        document.querySelectorAll('[data-calorie-progress]').forEach((node) => {
+            node.style.width = `${Math.min(100, data.calorie_progress || 0)}%`;
+        });
+        if (data.macro_percent) {
+            Object.entries(data.macro_percent).forEach(([key, percent]) => {
+                document.querySelectorAll(`[data-macro-progress="${key}"]`).forEach((node) => { node.style.width = `${Math.min(100, percent)}%`; });
+                document.querySelectorAll(`[data-macro-percent="${key}"]`).forEach((node) => { node.textContent = `${percent}%`; });
+            });
+        }
+        const nutrition = Alpine.store('nutrition');
+        nutrition.totals = data.totals || nutrition.totals;
+        nutrition.macroPercent = data.macro_percent || nutrition.macroPercent;
+        nutrition.waterTotal = data.water_total ?? nutrition.waterTotal;
+        nutrition.warnings = data.warnings || nutrition.warnings;
+        if (data.entry) {
+            const list = document.querySelector(`[data-meal-list="${data.entry.meal_type}"]`);
+            if (list) {
+                const row = document.createElement('p');
+                row.className = 'border-t border-zinc-200 py-3 dark:border-zinc-700';
+                row.textContent = `${data.entry.item_name} · ${data.entry.calories} Kcal`;
+                list.append(row);
+            }
+        }
+        if (data.is_favorited !== undefined && button) {
+            const english = document.documentElement.lang === 'en';
+            button.textContent = data.is_favorited ? (english ? '♥ Favorited' : '♥ Đã yêu thích') : (english ? '♡ Favorite' : '♡ Yêu thích');
+            button.setAttribute('aria-pressed', String(data.is_favorited));
+        }
+        if (data.warnings) {
+            const box = document.querySelector('[data-nutrition-warnings]');
+            if (box) box.replaceChildren(...data.warnings.map((warning) => {
+                const item = document.createElement('p');
+                item.className = 'rounded-xl bg-amber-100 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-100';
+                item.textContent = warning.message;
+                return item;
+            }));
+        }
+        window.dispatchEvent(new CustomEvent('nutrition:updated', { detail: data }));
+        Object.values(window.Chart?.instances || {}).forEach((chart) => chart.update());
+        const toast = document.createElement('div');
+        toast.className = 'fixed right-4 top-20 z-[100] rounded-lg bg-emerald-100 px-4 py-3 text-emerald-950 shadow-lg';
+        toast.role = 'status';
+        toast.textContent = data.message || (document.documentElement.lang === 'en' ? 'Updated.' : 'Đã cập nhật.');
+        document.body.append(toast);
+        setTimeout(() => toast.remove(), 3000);
+    } catch (error) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed right-4 top-20 z-[100] rounded-lg bg-red-100 px-4 py-3 text-red-950 shadow-lg';
+        toast.role = 'alert';
+        toast.textContent = error.message;
+        document.body.append(toast);
+        setTimeout(() => toast.remove(), 3000);
+    } finally {
+        delete form.dataset.submitting;
+        Alpine.store('nutrition').isLoading = false;
+        if (button) button.disabled = false;
+    }
+}, true);
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined || !form.checkValidity()) return;
+    if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined || form.matches('[data-nutrition-ajax]') || !form.checkValidity()) return;
     if (form.dataset.submitting === 'true') {
         event.preventDefault();
         return;
     }
     form.dataset.submitting = 'true';
+    if (form.matches('[data-list-filter]')) {
+        document.querySelectorAll('[data-list-skeleton]').forEach((item) => { item.hidden = false; item.classList.remove('hidden'); });
+    }
     form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
         button.disabled = true;
     });
@@ -38,6 +123,7 @@ document.addEventListener('click', (event) => {
 window.addEventListener('pageshow', () => {
     const overlay = loadingOverlay();
     if (overlay) overlay.hidden = true;
+    document.querySelectorAll('[data-list-skeleton]').forEach((item) => { item.hidden = true; item.classList.add('hidden'); });
     document.querySelectorAll('form[data-submitting]').forEach((form) => {
         delete form.dataset.submitting;
         form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {

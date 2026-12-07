@@ -53,17 +53,17 @@ final class GeoapifyPlacesService
                 )
                 ->get(self::PLACES_ENDPOINT, $query);
         } catch (ConnectionException $exception) {
-            throw new RuntimeException('Không thể kết nối Geoapify. Vui lòng thử lại sau.', previous: $exception);
+            throw new RuntimeException(__('Không thể kết nối Geoapify. Vui lòng thử lại sau.'), previous: $exception);
         }
 
         if (! $response->successful()) {
             report(new RuntimeException("Geoapify Places response {$response->status()}"));
 
             throw new RuntimeException(match ($response->status()) {
-                401, 403 => 'Geoapify từ chối API key. Hãy kiểm tra GEOAPIFY_API_KEY và giới hạn truy cập của key.',
-                429 => 'Geoapify đã hết hạn mức truy vấn trong ngày. Vui lòng thử lại sau hoặc kiểm tra gói dịch vụ.',
-                400, 422 => 'Yêu cầu tìm kiếm chưa hợp lệ. Hãy chọn lại vị trí và bán kính.',
-                default => 'Geoapify tạm thời không khả dụng.',
+                401, 403 => __('Geoapify từ chối API key. Hãy kiểm tra GEOAPIFY_API_KEY và giới hạn truy cập của key.'),
+                429 => __('Geoapify đã hết hạn mức truy vấn trong ngày. Vui lòng thử lại sau hoặc kiểm tra gói dịch vụ.'),
+                400, 422 => __('Yêu cầu tìm kiếm chưa hợp lệ. Hãy chọn lại vị trí và bán kính.'),
+                default => __('Geoapify tạm thời không khả dụng.'),
             });
         }
 

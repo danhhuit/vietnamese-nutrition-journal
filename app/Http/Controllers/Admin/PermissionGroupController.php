@@ -21,7 +21,7 @@ final class PermissionGroupController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:100', 'unique:permission_groups,name'], 'permissions' => ['nullable', 'array'], 'permissions.*' => ['in:manage_users,manage_system,view_activity']]);
         PermissionGroup::create(['name' => $data['name'], 'permissions' => $data['permissions'] ?? []]);
 
-        return back()->with('status', 'Đã tạo nhóm quyền.');
+        return back()->with('status', __('Đã tạo nhóm quyền.'));
     }
 
     public function destroy(Request $request, PermissionGroup $group): RedirectResponse
@@ -29,6 +29,6 @@ final class PermissionGroupController extends Controller
         abort_unless($request->user()->isAdmin(), 403);
         $group->delete();
 
-        return back()->with('status', 'Đã xóa nhóm quyền.');
+        return back()->with('status', __('Đã xóa nhóm quyền.'));
     }
 }

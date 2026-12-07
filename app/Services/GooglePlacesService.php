@@ -63,7 +63,7 @@ final class GooglePlacesService
                 )
                 ->post(self::NEARBY_ENDPOINT, $payload);
         } catch (ConnectionException $exception) {
-            throw new RuntimeException('Không thể kết nối Google Places. Vui lòng thử lại sau.', previous: $exception);
+            throw new RuntimeException(__('Không thể kết nối Google Places. Vui lòng thử lại sau.'), previous: $exception);
         }
 
         if (! $response->successful()) {
@@ -71,11 +71,11 @@ final class GooglePlacesService
             report(new RuntimeException("Google Nearby Search response {$response->status()} ({$apiStatus})"));
 
             throw new RuntimeException(match ($apiStatus) {
-                'PERMISSION_DENIED' => 'Google Places từ chối quyền truy cập. Hãy kiểm tra Billing, bật Places API (New), giới hạn API và IP được phép của API key.',
-                'RESOURCE_EXHAUSTED' => 'Google Places đã hết hạn mức truy vấn. Hãy kiểm tra quota và Billing trong Google Cloud.',
-                'INVALID_ARGUMENT' => 'Yêu cầu tìm kiếm chưa hợp lệ. Hãy chọn lại vị trí và bán kính.',
-                'UNAVAILABLE' => 'Google Places đang tạm thời gián đoạn. Vui lòng thử lại sau.',
-                default => 'Google Places tạm thời không khả dụng.',
+                'PERMISSION_DENIED' => __('Google Places từ chối quyền truy cập. Hãy kiểm tra Billing, bật Places API (New), giới hạn API và IP được phép của API key.'),
+                'RESOURCE_EXHAUSTED' => __('Google Places đã hết hạn mức truy vấn. Hãy kiểm tra quota và Billing trong Google Cloud.'),
+                'INVALID_ARGUMENT' => __('Yêu cầu tìm kiếm chưa hợp lệ. Hãy chọn lại vị trí và bán kính.'),
+                'UNAVAILABLE' => __('Google Places đang tạm thời gián đoạn. Vui lòng thử lại sau.'),
+                default => __('Google Places tạm thời không khả dụng.'),
             });
         }
 

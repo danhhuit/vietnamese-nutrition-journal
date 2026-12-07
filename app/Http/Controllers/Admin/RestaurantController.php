@@ -34,7 +34,7 @@ final class RestaurantController extends Controller
         $restaurant = Restaurant::create($this->validated($request));
         $this->syncMenu($request, $restaurant);
 
-        return redirect()->route('admin.restaurants.index')->with('status', 'Đã thêm quán ăn.');
+        return redirect()->route('admin.restaurants.index')->with('status', __('Đã thêm quán ăn.'));
     }
 
     public function update(Request $request, Restaurant $restaurant): RedirectResponse
@@ -42,14 +42,14 @@ final class RestaurantController extends Controller
         $restaurant->update($this->validated($request));
         $this->syncMenu($request, $restaurant);
 
-        return redirect()->route('admin.restaurants.index')->with('status', 'Đã cập nhật quán ăn.');
+        return redirect()->route('admin.restaurants.index')->with('status', __('Đã cập nhật quán ăn.'));
     }
 
     public function destroy(Restaurant $restaurant): RedirectResponse
     {
         $restaurant->delete();
 
-        return back()->with('status', 'Đã xóa quán ăn.');
+        return back()->with('status', __('Đã xóa quán ăn.'));
     }
 
     private function form(Restaurant $restaurant): View
