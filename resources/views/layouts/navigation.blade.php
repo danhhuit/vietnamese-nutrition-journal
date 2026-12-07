@@ -2,7 +2,7 @@
 <nav x-data="{ open: false }" class="site-nav sticky top-0 z-40">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-4 sm:gap-4 sm:px-6 lg:px-8">
         @if($adminPortal)<button type="button" @click="$dispatch('admin-menu-toggle')" class="rounded-xl border border-white/40 px-3 py-2 text-xl leading-none text-white transition hover:bg-white/15" aria-label="{{ __('Mở menu quản trị') }}" aria-controls="admin-drawer" :aria-expanded="adminMenuOpen.toString()">☰</button>@endif
-        <a href="{{ route('home') }}" class="min-w-0 truncate text-sm font-extrabold tracking-tight text-white hover:no-underline sm:text-lg">{{ __('Dinh dưỡng Việt') }}</a>
+        <a href="{{ $adminPortal ? route('admin.dashboard') : route('home') }}" class="min-w-0 truncate text-sm font-extrabold tracking-tight text-white hover:no-underline sm:text-lg">{{ __('Dinh dưỡng Việt') }}<span class="text-[#f26727]">.</span></a>
         <div class="hidden items-center gap-5 text-sm font-medium text-white md:flex">
             @unless($adminPortal)
                 <a href="{{ route('foods.index') }}">{{ __('Thực phẩm') }}</a>

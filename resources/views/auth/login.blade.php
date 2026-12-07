@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="mb-5 rounded-xl {{ $adminPortal ? 'bg-zinc-900 text-white dark:bg-emerald-900' : 'bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-white' }} p-4">
+    <div class="mb-5 rounded-xl {{ $adminPortal ? 'bg-[#3d2b1f] text-white' : 'bg-orange-50 text-[#3d2b1f] dark:bg-[#3d2b1f] dark:text-white' }} p-4">
         <h1 class="text-xl font-bold">{{ $adminPortal ? __('Đăng nhập quản trị') : __('Đăng nhập người dùng') }}</h1>
         <p class="mt-1 text-sm">{{ $adminPortal ? __('Quản lý hệ thống, nội dung và tài khoản.') : __('Theo dõi dinh dưỡng và nhật ký của bạn.') }}</p>
     </div>
@@ -31,14 +31,14 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-emerald-300 text-[#2A8627] shadow-sm focus:ring-emerald-600" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded border-orange-300 text-[#f26727] shadow-sm focus:ring-orange-500" name="remember">
                 <span class="ms-2 text-sm text-zinc-600 dark:text-zinc-300">{{ __('Remember me') }}</span>
             </label>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="rounded-md text-sm text-emerald-800 underline focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:text-emerald-200" href="{{ route('password.request') }}">
+                <a class="rounded-md text-sm text-orange-800 underline focus:outline-none focus:ring-2 focus:ring-orange-500 dark:text-orange-200" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
@@ -48,5 +48,5 @@
             </x-primary-button>
         </div>
     </form>
-    @unless($adminPortal)<p class="mt-5 text-center text-sm"><a class="text-emerald-800 underline dark:text-emerald-200" href="{{ route('register') }}">{{ __('Tạo tài khoản mới') }}</a></p>@endunless
+    @unless($adminPortal)<p class="mt-5 text-center text-sm"><a class="text-orange-800 underline dark:text-orange-200" href="{{ route('register') }}">{{ __('Tạo tài khoản mới') }}</a></p>@endunless
 </x-guest-layout>

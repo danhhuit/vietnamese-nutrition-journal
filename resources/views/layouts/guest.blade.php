@@ -9,19 +9,20 @@
         <title>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-zinc-950 antialiased dark:text-zinc-100">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center px-4 py-10 bg-emerald-50 dark:bg-zinc-950">
+        <div class="auth-shell min-h-screen flex flex-col sm:justify-center items-center px-4 py-10">
             <div>
-                <a href="/" class="text-lg font-bold text-[#2A8627] dark:text-emerald-300">Dinh dưỡng Việt</a>
+                <a href="/" class="text-2xl font-black text-[#3d2b1f] dark:text-orange-200">Dinh dưỡng Việt<span class="text-[#f26727]">.</span></a>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-white dark:bg-zinc-900 border border-emerald-100 dark:border-emerald-950 overflow-hidden rounded-2xl shadow-xl shadow-emerald-950/5">
+            <div class="auth-card w-full sm:max-w-md mt-6 px-6 py-6 bg-white dark:bg-zinc-900 overflow-hidden rounded-2xl">
                 {{ $slot }}
             </div>
         </div>

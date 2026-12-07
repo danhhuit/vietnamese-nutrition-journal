@@ -15,13 +15,15 @@ Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều h�
 - Huy hiệu nguồn ở trang chi tiết thực phẩm phân biệt dữ liệu đã đối chiếu đầy đủ với dữ liệu ước tính hoặc đối chiếu một phần.
 - Ghi nhanh món, đổi trạng thái yêu thích và thêm/bớt nước dùng `fetch()` với CSRF, cập nhật ngay calo, tỷ lệ macro, nước và cảnh báo; form HTML vẫn hoạt động khi JavaScript tắt. Nút gửi được khóa trong lúc xử lý; danh sách món/thực phẩm và tìm quán hiển thị loading skeleton.
 - Dashboard Admin cache số liệu tổng quan 30 phút và xóa cache ngay khi bản ghi người dùng, thực phẩm, món, quán hoặc nhật ký thay đổi. Thông báo nghiệp vụ, lỗi API và backup/restore cùng nhãn PDF được dịch qua `lang/vi.json` và `lang/en.json`.
-- Ba slider trang chủ dùng cùng khung cố định ở từng breakpoint (`22rem` trên điện thoại, `27rem` trên tablet, `30rem` trên desktop), chuyển mờ 700 ms, tự chạy và dừng khi rê chuột. Ảnh dùng `object-cover` trong khung nên chuyển slide không đổi chiều cao trang.
+- Ba slider trang chủ dùng khung cố định theo breakpoint, chuyển mờ 700 ms, tự chạy và dừng khi rê chuột. Hero đầu trang cao hơn trên điện thoại để tiêu đề, ảnh và nút điều hướng không chồng nhau; ảnh dùng `object-cover` nên chuyển slide không đổi chiều cao.
 - Đăng nhập người dùng ở `/login`, đăng nhập quản trị ở `/login/admin`. Tài khoản quản trị và biên tập đăng nhập qua cổng Admin; route dinh dưỡng cá nhân bị chặn ở tầng middleware. Dashboard Admin hiển thị số hồ sơ sức khỏe đã/chưa thiết lập, không tính calo hoặc gợi ý món. Menu ba gạch mở ngăn kéo quản trị bên trái trên cả điện thoại và desktop.
 - Chuông thông báo của hai vai trò lưu vào bảng `notifications`, làm mới mỗi 5 giây và tải lại ngay sau thao tác AJAX. Thông báo được tạo khi thao tác thành công; Admin nhận thêm thông báo khi có đăng ký mới. API chỉ trả thông báo thuộc tài khoản đang đăng nhập. Đây là cơ chế polling gần thời gian thực, không cần WebSocket riêng.
 
 Giới hạn hiện tại: tên thực phẩm, món ăn và quán trong dữ liệu mẫu là tên tiếng Việt; báo cáo PDF tiếng Anh giữ nguyên các tên riêng này. Tìm quán trực tiếp cần API key hợp lệ và quota từ nhà cung cấp.
 
-Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện tối giản dùng Inter và màu chủ đạo `#2A8627`, thanh giới thiệu 5 ảnh tự chạy, footer, chế độ sáng/tối và lựa chọn tiếng Việt/Anh. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
+Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện lấy cảm hứng từ [Foodwagon của ThemeWagon](https://preview.themewagon.com/foodwagon/v1.0.0/): nền kem, hero vàng ấm, nút cam, ảnh món ăn lớn, ô tìm kiếm nổi và thẻ danh mục rõ ràng. Xanh lá được dùng cho tín hiệu dinh dưỡng và trạng thái thành công. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
+
+Hệ chữ dùng **Source Sans Pro** cho tiêu đề, điều hướng và nút; **Open Sans** cho biểu mẫu, bảng và thông tin nhỏ. CSS có chuỗi font dự phòng `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Helvetica Neue`, Arial và font emoji hệ thống. Font web tải từ Google Fonts; khi ngoại tuyến, giao diện tự dùng font hệ thống. Mã nguồn không sao chép Bootstrap hoặc bộ ảnh của Foodwagon; ảnh món Việt đã có trong `public/images/slides` được tái sử dụng cho hero, carousel và thẻ danh sách.
 
 Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng cung cấp, được lưu cục bộ trong `public/images/slides`. Slider đầu trang dùng 5 ảnh, carousel món dùng 12 ảnh và carousel quán dùng 7 ảnh nên không phụ thuộc dịch vụ ảnh bên ngoài. Mục **Yêu thích** nằm trên navbar của người dùng; trang hồ sơ người dùng chỉ giữ lối tắt **Hồ sơ thể trạng**, còn Admin không hiển thị các tiện ích dinh dưỡng dành cho người dùng.
 
@@ -178,7 +180,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh sau cập nhật: 71 test, 347 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
+Kết quả xác minh sau cập nhật giao diện ngày 08/12/2026: 71 test, 347 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Build frontend và Laravel Pint đều đạt. Bản chụp kiểm tra giao diện được lưu cục bộ trong `storage/app/ui-review` (thư mục này không được commit). Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
 
 ## Cấu trúc dữ liệu
 

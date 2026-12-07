@@ -2,7 +2,7 @@
 @php($dishSlides = collect(config('home_media.dishes'))->map(fn ($media) => ['media' => $media, 'dish' => isset($media['dish']) ? $promotedDishes->firstWhere('name', $media['dish']) : null]))
 
 <section class="mt-12" aria-labelledby="featured-heading">
-    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Khám phá gần bạn</p><h2 id="featured-heading" class="mt-2 text-3xl font-extrabold">Quán ăn nổi bật</h2></div><a class="btn-secondary" href="{{ route('restaurants.index') }}">Xem tất cả quán</a></div>
+    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="eyebrow">KHÁM PHÁ GẦN BẠN</p><h2 id="featured-heading" class="mt-2 text-3xl font-black tracking-tight">Quán ăn nổi bật</h2></div><a class="btn-secondary" href="{{ route('restaurants.index') }}">Xem tất cả quán</a></div>
     <div x-data="nutritionSlider({{ $restaurantSlides->count() }}, 5500)" x-init="start()" @mouseenter="stop()" @mouseleave="start()" @keydown.left.prevent="prev()" @keydown.right.prevent="next()" class="group relative h-[22rem] overflow-hidden rounded-3xl border border-emerald-100 bg-white sm:h-[27rem] lg:h-[30rem] dark:border-emerald-950 dark:bg-zinc-900">
         @foreach($restaurantSlides as $index => $slide)
             @php($media = $slide['media'])
@@ -25,8 +25,8 @@
 </section>
 
 <section class="mt-12" aria-labelledby="promoted-dishes-heading">
-    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Gợi ý hôm nay</p><h2 id="promoted-dishes-heading" class="mt-2 text-3xl font-extrabold">Món Việt được yêu thích</h2></div><a class="btn-secondary" href="{{ route('dishes.index') }}">Xem tất cả món</a></div>
-    <div x-data="nutritionSlider({{ $dishSlides->count() }}, 5000)" x-init="start()" @mouseenter="stop()" @mouseleave="start()" @keydown.left.prevent="prev()" @keydown.right.prevent="next()" class="group relative h-[22rem] overflow-hidden rounded-3xl bg-[#205f21] text-white sm:h-[27rem] lg:h-[30rem]">
+    <div class="mb-6 flex items-end justify-between gap-4"><div><p class="eyebrow">GỢI Ý HÔM NAY</p><h2 id="promoted-dishes-heading" class="mt-2 text-3xl font-black tracking-tight">Món Việt được yêu thích</h2></div><a class="btn-secondary" href="{{ route('dishes.index') }}">Xem tất cả món</a></div>
+    <div x-data="nutritionSlider({{ $dishSlides->count() }}, 5000)" x-init="start()" @mouseenter="stop()" @mouseleave="start()" @keydown.left.prevent="prev()" @keydown.right.prevent="next()" class="group relative h-[22rem] overflow-hidden rounded-3xl bg-[#4f3424] text-white sm:h-[27rem] lg:h-[30rem]">
         @foreach($dishSlides as $index => $slide)
             @php($media = $slide['media'])
             @php($dish = $slide['dish'])

@@ -1,4 +1,4 @@
-<footer class="border-t border-emerald-900 bg-[#1f6f22] py-10 text-sm text-emerald-50 dark:bg-emerald-950 dark:text-emerald-100">
+<footer class="site-footer border-t py-12 text-sm">
     <div class="mx-auto grid max-w-7xl gap-6 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
         <div><strong class="text-white">{{ __('Dinh dưỡng Việt') }}</strong><p class="mt-2">{{ __('Tra cứu và ghi chép dinh dưỡng món Việt. Thông tin chỉ để tham khảo.') }}</p></div>
         <div><strong class="text-white">{{ __('Điều hướng') }}</strong><div class="mt-2 grid gap-2">@if(auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null)<a href="{{ route('admin.dashboard') }}">{{ __('Tổng quan') }}</a>@if(auth()->user()->canAccess('manage_catalog'))<a href="{{ route('admin.foods.index') }}">{{ __('Thực phẩm') }}</a><a href="{{ route('admin.restaurants.index') }}">{{ __('Quán ăn') }}</a>@endif @else<a href="{{ route('foods.index') }}">{{ __('Thực phẩm') }}</a><a href="{{ route('restaurants.index') }}">{{ __('Quán ăn') }}</a><a href="{{ route('about') }}">{{ __('Nguồn dữ liệu') }}</a>@endif</div></div>
