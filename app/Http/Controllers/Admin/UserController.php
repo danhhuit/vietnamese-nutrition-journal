@@ -18,7 +18,7 @@ final class UserController extends Controller
 
     public function toggleStatus(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->isAdmin(), 422, 'Không thể khóa tài khoản quản trị.');
+        abort_if($user->isAdmin(), 422, __('Không thể khóa tài khoản quản trị.'));
         $user->forceFill(['status' => $user->status === 'active' ? 'locked' : 'active'])->save();
 
         return back()->with('status', __('Đã cập nhật trạng thái người dùng.'));

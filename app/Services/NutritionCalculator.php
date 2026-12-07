@@ -48,12 +48,14 @@ final class NutritionCalculator
 
     public function classifyBmi(float $bmi): string
     {
-        return match (true) {
+        $label = match (true) {
             $bmi < 18.5 => 'Thiếu cân',
             $bmi < 23 => 'Bình thường',
             $bmi < 25 => 'Thừa cân',
             default => 'Béo phì',
         };
+
+        return app()->bound('translator') ? __($label) : $label;
     }
 
     private function macroRatio(string $goal, string $macro, float $default): float

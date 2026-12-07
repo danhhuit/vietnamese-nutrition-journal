@@ -134,19 +134,19 @@ final class GeoapifyPlacesService
     private function displayType(array $categories): string
     {
         if (in_array('catering.restaurant.vietnamese', $categories, true)) {
-            return 'Nhà hàng Việt Nam';
+            return __('Nhà hàng Việt Nam');
         }
         if (in_array('catering.restaurant.seafood', $categories, true)) {
-            return 'Nhà hàng hải sản';
+            return __('Nhà hàng hải sản');
         }
         if (in_array('catering.cafe', $categories, true)) {
-            return 'Quán cà phê';
+            return __('Quán cà phê');
         }
         if (in_array('catering.fast_food', $categories, true)) {
-            return 'Quán ăn nhanh';
+            return __('Quán ăn nhanh');
         }
 
-        return 'Nhà hàng';
+        return __('Nhà hàng');
     }
 
     private function openStreetMapUrl(mixed $latitude, mixed $longitude): ?string

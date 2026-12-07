@@ -173,7 +173,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh sau cập nhật: 66 test, 302 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
+Kết quả xác minh sau cập nhật: 66 test, 303 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
 
 ## Cấu trúc dữ liệu
 

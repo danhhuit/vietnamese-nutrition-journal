@@ -23,7 +23,7 @@ final class InteractiveNutritionTest extends TestCase
         $this->actingAs($user);
 
         $this->postJson(route('journal.store'), ['dish_id' => $dish->id, 'meal_type' => 'lunch', 'quantity' => 1, 'logged_on' => today()->toDateString()])
-            ->assertCreated()->assertJsonPath('totals.calories', 420)->assertJsonPath('entry.meal_type', 'lunch');
+            ->assertCreated()->assertJsonPath('totals.calories', 420)->assertJsonPath('entry.meal_type', 'lunch')->assertJsonPath('is_favorited', false);
         $this->postJson(route('journal.water'), ['logged_on' => today()->toDateString(), 'amount_ml' => 250])
             ->assertOk()->assertJsonPath('water_total', 250);
         $this->deleteJson(route('journal.water.remove'), ['logged_on' => today()->toDateString()])

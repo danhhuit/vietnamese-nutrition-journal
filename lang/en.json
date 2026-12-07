@@ -193,5 +193,19 @@
     "Email Password Reset Link": "Email Password Reset Link",
     "Lượt tra cứu": "Searches",
     "Nhật ký hôm nay": "Journals today",
-    "Nhật ký tuần này": "Journals this week"
+    "Nhật ký tuần này": "Journals this week",
+    "Thực phẩm đang được dùng trong món ăn.": "This food is used in a dish.",
+    "Không thể khóa tài khoản quản trị.": "Administrator accounts cannot be locked.",
+    "Khoảng xuất PDF phải từ 1 đến 90 ngày.": "PDF export range must be between 1 and 90 days.",
+    "Thiếu cân": "Underweight",
+    "Bình thường": "Normal",
+    "Thừa cân": "Overweight",
+    "Béo phì": "Obese",
+    "Miễn phí": "Free",
+    "Rất cao": "Very expensive",
+    "Nhà hàng Việt Nam": "Vietnamese restaurant",
+    "Nhà hàng hải sản": "Seafood restaurant",
+    "Quán cà phê": "Cafe",
+    "Quán ăn nhanh": "Fast food restaurant",
+    "Nhà hàng": "Restaurant"
 }

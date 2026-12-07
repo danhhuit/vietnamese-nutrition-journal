@@ -42,7 +42,7 @@ final class FoodController extends Controller
 
     public function destroy(Food $food): RedirectResponse
     {
-        abort_if($food->dishes()->exists(), 422, 'Thực phẩm đang được dùng trong món ăn.');
+        abort_if($food->dishes()->exists(), 422, __('Thực phẩm đang được dùng trong món ăn.'));
         $food->delete();
 
         return back()->with('status', __('Đã xóa thực phẩm.'));

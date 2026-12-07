@@ -37,7 +37,9 @@ final class JournalController extends Controller
         $entry = $log->entries()->create($this->entryData($item, $data, $grams, $factor));
 
         if ($request->expectsJson()) {
-            return response()->json($this->currentState($request, $summary, $log, $data['logged_on']) + ['entry' => $entry], 201);
+            $isFavorited = $request->user()->favorites()->whereMorphedTo('favoritable', $item)->exists();
+
+            return response()->json($this->currentState($request, $summary, $log, $data['logged_on'], $isFavorited) + ['entry' => $entry], 201);
         }
 
         return back()->with('status', __('Đã thêm vào nhật ký.'));
@@ -109,7 +111,7 @@ final class JournalController extends Controller
         abort_unless($entry->dailyLog()->where('user_id', $request->user()->id)->exists(), 403);
     }
 
-    private function currentState(Request $request, NutritionSummary $summary, ?DailyLog $log, string $date): array
+    private function currentState(Request $request, NutritionSummary $summary, ?DailyLog $log, string $date, ?bool $isFavorited = null): array
     {
         $totals = $summary->totals($log);
         $target = (float) ($request->user()->healthProfile?->daily_calorie_target ?: 2000);
@@ -124,6 +126,7 @@ final class JournalController extends Controller
                 'carb' => $macroEnergy > 0 ? round($totals['carb_g'] * 4 / $macroEnergy * 100, 1) : 0,
             ],
             'water_total' => (int) $request->user()->waterLogs()->whereDate('logged_on', $date)->sum('amount_ml'),
+            'is_favorited' => $isFavorited,
             'warnings' => $summary->warnings($totals, $target),
             'message' => __('Đã cập nhật nhật ký.'),
         ];

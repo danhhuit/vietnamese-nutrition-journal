@@ -22,7 +22,7 @@ final class ReportController extends Controller
         $start = $request->date('start') ?? now()->startOfWeek();
         $end = $request->date('end') ?? $start->copy()->endOfWeek();
         if ($end->lt($start) || $start->diffInDays($end) > 90) {
-            throw ValidationException::withMessages(['end' => 'Khoảng xuất PDF phải từ 1 đến 90 ngày.']);
+            throw ValidationException::withMessages(['end' => __('Khoảng xuất PDF phải từ 1 đến 90 ngày.')]);
         }
         $data = $this->data($request);
 
