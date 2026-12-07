@@ -7,6 +7,7 @@ use App\Models\Dish;
 use App\Models\Food;
 use App\Models\FoodGroup;
 use App\Models\HealthProfile;
+use App\Models\PermissionGroup;
 use App\Models\Restaurant;
 use App\Models\ServingUnit;
 use App\Models\Setting;
@@ -22,6 +23,10 @@ final class DatabaseSeeder extends Seeder
         DB::transaction(function (): void {
             $admin = User::factory()->admin()->create(['name' => 'Quản trị viên', 'email' => 'admin@dinhduong.test', 'password' => 'Admin@123']);
             $user = User::factory()->create(['name' => 'Nguyễn Minh', 'email' => 'user@dinhduong.test', 'password' => 'User@123']);
+            $superAdmin = PermissionGroup::create(['name' => 'Super Admin', 'permissions' => ['manage_users', 'manage_system', 'manage_catalog', 'view_activity']]);
+            PermissionGroup::create(['name' => 'Biên tập viên', 'permissions' => ['manage_catalog']]);
+            PermissionGroup::create(['name' => 'Kiểm toán viên', 'permissions' => ['view_activity']]);
+            $admin->forceFill(['permission_group_id' => $superAdmin->id])->save();
             $profile = HealthProfile::create(['user_id' => $user->id, 'birth_date' => '2000-05-15', 'gender' => 'male', 'height_cm' => 172, 'weight_kg' => 68, 'activity_level' => 'moderate', 'goal' => 'maintain', 'target_weight_kg' => 65, 'target_date' => now()->addMonths(3), 'daily_calorie_target' => 2400, 'protein_target_g' => 120, 'fat_target_g' => 80, 'carb_target_g' => 300, 'water_target_ml' => 2200, 'reminders' => ['meals' => true, 'water' => true]]);
 
             $groups = collect(['Nước giải khát', 'Ngũ cốc', 'Khoai củ', 'Hạt, quả giàu đạm béo', 'Quả chín', 'Rau, quả, củ dùng làm rau', 'Dầu, mỡ, bơ', 'Thịt', 'Thức ăn truyền thống', 'Thủy sản', 'Trứng', 'Sữa', 'Đồ hộp', 'Đồ ngọt', 'Gia vị, nước chấm'])->mapWithKeys(function (string $name): array {

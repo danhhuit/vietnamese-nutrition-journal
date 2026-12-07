@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Restaurant;
 use App\Services\NearbyPlacesService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,7 +32,24 @@ final class GooglePlacesController extends Controller
             try {
                 $results = $places->nearby((float) $data['latitude'], (float) $data['longitude'], $radius, $preference, $dish ?: null);
             } catch (RuntimeException $exception) {
-                $error = $exception->getMessage();
+                report($exception);
+                $error = $exception->getMessage().' Danh sách bên dưới là quán tham khảo trong ứng dụng; vui lòng kiểm tra địa chỉ trước khi đến.';
+                $results['places'] = Restaurant::query()->orderBy('name')->limit(12)->get()->map(fn (Restaurant $restaurant): array => [
+                    'id' => 'local-'.$restaurant->id,
+                    'name' => $restaurant->name,
+                    'address' => $restaurant->address,
+                    'maps_url' => $restaurant->mapsUrl(),
+                    'rating' => null,
+                    'rating_count' => null,
+                    'price_level' => null,
+                    'open_now' => null,
+                    'phone' => null,
+                    'website' => null,
+                    'type' => 'Quán tham khảo',
+                    'business_status' => null,
+                    'distance_m' => null,
+                ])->all();
+                $provider = 'local';
             }
         }
 

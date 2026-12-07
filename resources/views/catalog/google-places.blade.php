@@ -47,13 +47,15 @@
         <div class="card text-center"><h2 class="text-xl font-bold">Cần vị trí của bạn</h2><p class="mt-2 text-zinc-600 dark:text-zinc-300">Chọn nhu cầu, bán kính rồi bấm “Dùng vị trí hiện tại”. Trình duyệt sẽ hỏi quyền trước khi gửi tọa độ.</p></div>
     @endif
 
-    @if($configured && $hasLocation && !$error)
+    @if($configured && $hasLocation && (!$error || count($places)))
         <div class="mb-4 flex items-center justify-between gap-3">
             <p class="font-semibold">{{ count($places) }} quán phù hợp gần bạn</p>
             @if($provider === 'geoapify')
                 <span class="text-sm text-zinc-500">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></span>
-            @else
+            @elseif($provider === 'google')
                 <span class="text-sm text-zinc-500">Powered by Google</span>
+            @else
+                <span class="text-sm text-zinc-500">Danh sách tham khảo trong ứng dụng</span>
             @endif
         </div>
         <div class="grid gap-5 md:grid-cols-2">

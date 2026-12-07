@@ -18,6 +18,14 @@ const loadingOverlay = () => document.getElementById('global-loading');
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined || !form.checkValidity()) return;
+    if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.submitting = 'true';
+    form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
+        button.disabled = true;
+    });
     const overlay = loadingOverlay();
     if (overlay) overlay.hidden = false;
 });
@@ -30,6 +38,12 @@ document.addEventListener('click', (event) => {
 window.addEventListener('pageshow', () => {
     const overlay = loadingOverlay();
     if (overlay) overlay.hidden = true;
+    document.querySelectorAll('form[data-submitting]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
+            button.disabled = false;
+        });
+    });
 });
 
 window.enableNutritionReminders = async (button) => {

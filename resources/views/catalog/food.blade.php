@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header"><h1 class="text-3xl font-bold">{{ $food->name }}</h1><p>{{ $food->foodGroup->name_vi }} · {{ $food->source }}</p></x-slot>
+    <x-slot name="header"><h1 class="text-3xl font-bold">{{ $food->name }}</h1><p>{{ $food->foodGroup->name_vi }} · {{ $food->source }}</p><span class="badge mt-2">{{ str_starts_with($food->source ?? '', 'Bảng thành phần') ? 'Chuẩn VDD 2017' : 'Ước tính / đối chiếu một phần' }}</span></x-slot>
     <div x-data="{ grams: 100 }" class="grid gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2"><h2 class="text-xl font-bold">Giá trị theo khẩu phần</h2><div class="table-wrap mt-4"><table class="table"><thead><tr><th>Thành phần</th><th>Hàm lượng</th></tr></thead><tbody>
             @foreach(['calories'=>'Năng lượng (Kcal)','protein_g'=>'Protein (g)','fat_g'=>'Chất béo (g)','carb_g'=>'Carbohydrate (g)','fiber_g'=>'Chất xơ (g)','calcium_mg'=>'Canxi (mg)','iron_mg'=>'Sắt (mg)','sodium_mg'=>'Natri (mg)','potassium_mg'=>'Kali (mg)','vitamin_a_mcg'=>'Vitamin A (mcg)','vitamin_c_mg'=>'Vitamin C (mg)'] as $key=>$label)

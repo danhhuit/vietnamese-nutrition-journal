@@ -12,7 +12,7 @@ final class AdminMiddleware
     {
         $route = $request->route()?->getName() ?? '';
         if ($route === 'admin.dashboard') {
-            abort_unless($request->user()?->isAdmin() || collect(['manage_users', 'manage_system', 'view_activity'])->contains(fn ($permission) => $request->user()?->canAccess($permission)), 403);
+            abort_unless($request->user()?->isAdmin() || collect(['manage_users', 'manage_system', 'manage_catalog', 'view_activity'])->contains(fn ($permission) => $request->user()?->canAccess($permission)), 403);
 
             return $next($request);
         }

@@ -1,5 +1,22 @@
 # Nhật ký dinh dưỡng & Gợi ý quán ăn món Việt
 
+![Laravel](https://img.shields.io/badge/Laravel-13-red) ![PHP](https://img.shields.io/badge/PHP-8.3%2B-blue) ![Tests](https://img.shields.io/badge/tests-PHPUnit-green)
+
+Tài liệu: [Laravel](https://laravel.com/docs) · [Geoapify Places API](https://apidocs.geoapify.com/docs/places/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Alpine.js](https://alpinejs.dev/start-here)
+
+Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English (một số nội dung nghiệp vụ vẫn đang được dịch).
+
+## Cập nhật vận hành tháng 12/2026
+
+- Đã hợp nhất mã mới nhất của `origin/main` với các thay đổi cục bộ. Email xác minh và đặt lại mật khẩu được gửi qua database queue; chạy `php artisan queue:work` trong terminal riêng sau khi cấu hình SMTP. `MAIL_MAILER=log` chỉ ghi email vào log khi trình diễn cục bộ.
+- Kết quả tìm quán quanh vị trí được cache trong 20 phút theo tọa độ làm tròn 3 chữ số, bán kính, nhu cầu, tên món và ngôn ngữ. Khi Geoapify lỗi, ứng dụng thử Google Places nếu có key; khi cả hai không khả dụng, trang hiển thị quán tham khảo từ database kèm thông báo.
+- Xuất PDF chỉ chấp nhận khoảng tối đa 90 ngày mỗi lần. Nhật ký đã lưu tên, kcal và macro tại thời điểm ghi; khóa ngoại món/thực phẩm cho phép xóa nhưng vẫn giữ snapshot. Tài khoản mới chưa có hồ sơ thể trạng được hướng dẫn thiết lập trước khi cá nhân hóa.
+- Seeder tạo ba nhóm quyền mẫu: Super Admin, Biên tập viên và Kiểm toán viên. Route tìm quán có giới hạn tốc độ; bảng nhật ký đã có unique index `(user_id, logged_on)` và các cột tên không dấu đã có index.
+- Huy hiệu nguồn ở trang chi tiết thực phẩm phân biệt dữ liệu đã đối chiếu đầy đủ với dữ liệu ước tính hoặc đối chiếu một phần.
+- Nút gửi biểu mẫu được vô hiệu hóa trong lúc đang xử lý để giảm thao tác gửi trùng; trang GPS đã có trạng thái đang định vị và nút bị vô hiệu hóa khi chờ quyền vị trí.
+
+Các việc cần phát triển tiếp: thao tác ghi nhanh, yêu thích và nước qua `fetch()` để cập nhật biểu đồ tức thời; dịch đầy đủ nội dung nghiệp vụ và PDF; loading skeleton cho truy vấn mạng; cache thống kê Admin với cơ chế vô hiệu hóa khi mọi nguồn dữ liệu thay đổi. Các chức năng này chưa được tính là hoàn thành.
+
 Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện tối giản dùng Inter và màu chủ đạo `#2A8627`, thanh giới thiệu 5 ảnh tự chạy, footer, chế độ sáng/tối và lựa chọn tiếng Việt/Anh. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
 
 Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng cung cấp, được lưu cục bộ trong `public/images/slides`. Slider đầu trang dùng 5 ảnh, carousel món dùng 12 ảnh và carousel quán dùng 7 ảnh nên không phụ thuộc dịch vụ ảnh bên ngoài. Mục **Yêu thích** nằm trên navbar của người dùng; trang hồ sơ người dùng chỉ giữ lối tắt **Hồ sơ thể trạng**, còn Admin không hiển thị các tiện ích dinh dưỡng dành cho người dùng.
@@ -147,7 +164,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh tại thời điểm bàn giao: 61 test, 268 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm.
+Kết quả xác minh sau cập nhật: 63 test, 274 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
 
 ## Cấu trúc dữ liệu
 

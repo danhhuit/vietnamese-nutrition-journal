@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
@@ -30,8 +31,8 @@ class Setting extends Model
     /** @return array<string, float> */
     public static function numbers(): array
     {
-        return static::query()->where('type', 'number')->pluck('value', 'key')
+        return Cache::remember('nutrition:settings:numbers', now()->addHour(), fn (): array => static::query()->where('type', 'number')->pluck('value', 'key')
             ->map(fn (string $value): float => (float) $value)
-            ->all();
+            ->all());
     }
 }

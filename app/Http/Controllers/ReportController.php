@@ -6,6 +6,7 @@ use App\Models\DailyLog;
 use App\Models\FoodLogEntry;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,6 +19,11 @@ final class ReportController extends Controller
 
     public function pdf(Request $request): Response
     {
+        $start = $request->date('start') ?? now()->startOfWeek();
+        $end = $request->date('end') ?? $start->copy()->endOfWeek();
+        if ($end->lt($start) || $start->diffInDays($end) > 90) {
+            throw ValidationException::withMessages(['end' => 'Khoảng xuất PDF phải từ 1 đến 90 ngày.']);
+        }
         $data = $this->data($request);
 
         return Pdf::loadView('reports.pdf', $data)->download('bao-cao-dinh-duong-'.$data['start']->format('Y-m-d').'.pdf');
