@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Dish;
 use App\Models\Food;
+use App\Models\HealthProfile;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Services\NutritionSummary;
@@ -46,6 +47,9 @@ final class InteractiveNutritionTest extends TestCase
         self::assertFalse(Cache::has('admin.dashboard.stats'));
         $this->get(route('admin.dashboard'))->assertOk();
         Food::factory()->create();
+        self::assertFalse(Cache::has('admin.dashboard.stats'));
+        $this->get(route('admin.dashboard'))->assertOk();
+        HealthProfile::factory()->create();
         self::assertFalse(Cache::has('admin.dashboard.stats'));
     }
 

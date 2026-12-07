@@ -6,6 +6,47 @@ import Chart from 'chart.js/auto';
 window.Alpine = Alpine;
 window.Chart = Chart;
 
+Alpine.data('nutritionSlider', (total, delay = 5000) => ({
+    current: 0,
+    total,
+    timer: null,
+    next() { this.current = (this.current + 1) % this.total; },
+    prev() { this.current = (this.current - 1 + this.total) % this.total; },
+    goTo(index) { this.current = index; this.start(); },
+    start() { this.stop(); if (this.total > 1) this.timer = setInterval(() => this.next(), delay); },
+    stop() { if (this.timer) clearInterval(this.timer); this.timer = null; },
+    destroy() { this.stop(); },
+}));
+
+Alpine.data('notificationBell', () => ({
+    open: false,
+    unread: 0,
+    items: [],
+    timer: null,
+    onRefresh: null,
+    async refresh() {
+        try {
+            const response = await fetch('/notifications', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (!response.ok) return;
+            const data = await response.json();
+            this.unread = data.unread_count;
+            this.items = data.items;
+        } catch { /* A short network interruption should not break the page. */ }
+    },
+    async read(item) {
+        if (!item.read) {
+            const response = await fetch(`/notifications/${encodeURIComponent(item.id)}/read`, {
+                method: 'PATCH', credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            });
+            if (response.ok) await this.refresh();
+        }
+        if (item.url?.startsWith('/') && !item.url.startsWith('//')) window.location.assign(item.url);
+    },
+    init() { this.refresh(); this.timer = setInterval(() => this.refresh(), 5000); this.onRefresh = () => this.refresh(); window.addEventListener('nutrition-notification-created', this.onRefresh); },
+    destroy() { if (this.timer) clearInterval(this.timer); window.removeEventListener('nutrition-notification-created', this.onRefresh); },
+}));
+
 Alpine.start();
 Alpine.store('nutrition', { isLoading: false, totals: {}, macroPercent: {}, waterTotal: 0, warnings: [] });
 
@@ -77,6 +118,7 @@ document.addEventListener('submit', async (event) => {
             }));
         }
         window.dispatchEvent(new CustomEvent('nutrition:updated', { detail: data }));
+        window.dispatchEvent(new Event('nutrition-notification-created'));
         Object.values(window.Chart?.instances || {}).forEach((chart) => chart.update());
         const toast = document.createElement('div');
         toast.className = 'fixed right-4 top-20 z-[100] rounded-lg bg-emerald-100 px-4 py-3 text-emerald-950 shadow-lg';

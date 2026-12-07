@@ -9,35 +9,7 @@
 
 
 <section
-    x-data="{
-        current: 0,
-        total: {{ count($slides) }},
-        timer: null,
-
-        next() {
-            this.current = (this.current + 1) % this.total;
-        },
-
-        prev() {
-            this.current = (this.current - 1 + this.total) % this.total;
-        },
-
-        goTo(index) {
-            this.current = index;
-        },
-
-        start() {
-            this.stop();
-            this.timer = setInterval(() => this.next(), 5000);
-        },
-
-        stop() {
-            if (this.timer !== null) {
-                clearInterval(this.timer);
-                this.timer = null;
-            }
-        }
-    }"
+    x-data="nutritionSlider({{ count($slides) }}, 5000)"
     x-init="start()"
     @mouseenter="stop()"
     @mouseleave="start()"

@@ -1,8 +1,12 @@
 <x-guest-layout>
+    <div class="mb-5 rounded-xl {{ $adminPortal ? 'bg-zinc-900 text-white dark:bg-emerald-900' : 'bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-white' }} p-4">
+        <h1 class="text-xl font-bold">{{ $adminPortal ? __('Đăng nhập quản trị') : __('Đăng nhập người dùng') }}</h1>
+        <p class="mt-1 text-sm">{{ $adminPortal ? __('Quản lý hệ thống, nội dung và tài khoản.') : __('Theo dõi dinh dưỡng và nhật ký của bạn.') }}</p>
+    </div>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route($adminPortal ? 'login.admin.store' : 'login') }}">
         @csrf
 
         <!-- Email Address -->
@@ -44,4 +48,5 @@
             </x-primary-button>
         </div>
     </form>
+    @unless($adminPortal)<p class="mt-5 text-center text-sm"><a class="text-emerald-800 underline dark:text-emerald-200" href="{{ route('register') }}">{{ __('Tạo tài khoản mới') }}</a></p>@endunless
 </x-guest-layout>

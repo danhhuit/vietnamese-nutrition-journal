@@ -13,7 +13,7 @@ final class UserController extends Controller
 {
     public function index(Request $request): View
     {
-        return view('admin.users', ['users' => User::with('permissionGroup')->when($request->filled('q'), fn ($q) => $q->where(fn ($x) => $x->where('name', 'like', '%'.$request->string('q').'%')->orWhere('email', 'like', '%'.$request->string('q').'%')))->latest()->paginate(20), 'groups' => PermissionGroup::orderBy('name')->get()]);
+        return view('admin.users', ['users' => User::with(['permissionGroup', 'healthProfile'])->when($request->filled('q'), fn ($q) => $q->where(fn ($x) => $x->where('name', 'like', '%'.$request->string('q').'%')->orWhere('email', 'like', '%'.$request->string('q').'%')))->latest()->paginate(20), 'groups' => PermissionGroup::orderBy('name')->get()]);
     }
 
     public function toggleStatus(Request $request, User $user): RedirectResponse

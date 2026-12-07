@@ -15,9 +15,12 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body data-reminders='@json(auth()->user()?->healthProfile?->reminders ?? [])' class="font-sans antialiased text-slate-900 dark:text-slate-100">
-        <div class="flex min-h-screen flex-col bg-emerald-50/40 dark:bg-zinc-950">
+    <body data-reminders='@json(auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null ? [] : (auth()->user()?->healthProfile?->reminders ?? []))' class="font-sans antialiased text-slate-900 dark:text-slate-100">
+        <div x-data="{ adminMenuOpen: false }" @admin-menu-toggle.window="adminMenuOpen = !adminMenuOpen" @keydown.escape.window="adminMenuOpen = false" class="flex min-h-screen flex-col bg-emerald-50/40 dark:bg-zinc-950">
             @include('layouts.navigation')
+            @if(auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null)
+                <x-admin.navigation />
+            @endif
 
             <!-- Page Heading -->
             @isset($header)

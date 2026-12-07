@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -16,7 +17,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('auth.login');
+        return view('auth.login', ['adminPortal' => false]);
+    }
+
+    public function createAdmin(): View
+    {
+        return view('auth.login', ['adminPortal' => true]);
     }
 
     /**
@@ -26,9 +32,22 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $adminAccount = $request->user()->isAdmin() || $request->user()->permission_group_id !== null;
+        if ($adminAccount !== $request->routeIs('login.admin.store')) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => __('Vui lòng dùng trang đăng nhập phù hợp với vai trò tài khoản.')]);
+        }
+
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $intended = $request->session()->pull('url.intended');
+        $local = is_string($intended) && str_starts_with($intended, url('/'));
+        $adminPath = $local && ($intended === url('/admin') || str_starts_with($intended, url('/admin/')));
+        if ($local && $adminAccount === $adminPath) {
+            return redirect()->to($intended);
+        }
+
+        return redirect()->route($adminAccount ? 'admin.dashboard' : 'dashboard');
     }
 
     /**

@@ -19,14 +19,16 @@
                 </div>
             </div>
 
+            @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
             <div class="card p-4 sm:p-8">
                 <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>
             </div>
+            @endunless
         </div>
     </div>
-    @unless(auth()->user()->isAdmin())
+    @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
         <div class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
             <div class="card p-4 sm:p-8">
                 <h2 class="text-lg font-medium">Dinh dưỡng & tiện ích</h2>

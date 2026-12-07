@@ -15,6 +15,7 @@ use App\Http\Controllers\GooglePlacesController;
 use App\Http\Controllers\HealthProfileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Http\RedirectResponse;
@@ -22,16 +23,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/search', [HomeController::class, 'search'])->name('search');
-Route::get('/foods', [HomeController::class, 'foods'])->name('foods.index');
-Route::get('/foods/{food}', [HomeController::class, 'food'])->name('foods.show');
-Route::get('/dishes', [HomeController::class, 'dishes'])->name('dishes.index');
-Route::get('/dishes/{dish}', [HomeController::class, 'dish'])->name('dishes.show');
-Route::get('/restaurants', [HomeController::class, 'restaurants'])->name('restaurants.index');
-Route::get('/restaurants/google', GooglePlacesController::class)->middleware('throttle:30,1')->name('restaurants.google');
-Route::get('/restaurants/{restaurant}', [HomeController::class, 'restaurant'])->name('restaurants.show');
-Route::get('/compare', [HomeController::class, 'compare'])->name('compare');
-Route::match(['get', 'post'], '/calculator', [HomeController::class, 'calculator'])->name('calculator');
+Route::get('/search', [HomeController::class, 'search'])->middleware('nutrition.public')->name('search');
+Route::get('/foods', [HomeController::class, 'foods'])->middleware('nutrition.public')->name('foods.index');
+Route::get('/foods/{food}', [HomeController::class, 'food'])->middleware('nutrition.public')->name('foods.show');
+Route::get('/dishes', [HomeController::class, 'dishes'])->middleware('nutrition.public')->name('dishes.index');
+Route::get('/dishes/{dish}', [HomeController::class, 'dish'])->middleware('nutrition.public')->name('dishes.show');
+Route::get('/restaurants', [HomeController::class, 'restaurants'])->middleware('nutrition.public')->name('restaurants.index');
+Route::get('/restaurants/google', GooglePlacesController::class)->middleware(['nutrition.public', 'throttle:30,1'])->name('restaurants.google');
+Route::get('/restaurants/{restaurant}', [HomeController::class, 'restaurant'])->middleware('nutrition.public')->name('restaurants.show');
+Route::get('/compare', [HomeController::class, 'compare'])->middleware('nutrition.public')->name('compare');
+Route::match(['get', 'post'], '/calculator', [HomeController::class, 'calculator'])->middleware('nutrition.public')->name('calculator');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::post('/locale', function (Request $request): RedirectResponse {
     $data = $request->validate(['locale' => ['required', 'in:vi,en']]);
@@ -42,11 +43,16 @@ Route::post('/locale', function (Request $request): RedirectResponse {
 })->name('locale.update');
 
 Route::middleware(['auth', 'active'])->group(function (): void {
-    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
-    Route::get('/suggestions', [HomeController::class, 'suggestions'])->name('suggestions');
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:30,1')->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1')->name('notifications.read');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'active', 'nutrition.user'])->group(function (): void {
+    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+    Route::get('/suggestions', [HomeController::class, 'suggestions'])->name('suggestions');
     Route::get('/health-profile', [HealthProfileController::class, 'edit'])->name('health-profile.edit');
     Route::put('/health-profile', [HealthProfileController::class, 'update'])->name('health-profile.update');
     Route::patch('/preferences', [HealthProfileController::class, 'preferences'])->name('preferences.update');

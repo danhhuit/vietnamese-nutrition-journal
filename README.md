@@ -15,6 +15,9 @@ Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều h�
 - Huy hiệu nguồn ở trang chi tiết thực phẩm phân biệt dữ liệu đã đối chiếu đầy đủ với dữ liệu ước tính hoặc đối chiếu một phần.
 - Ghi nhanh món, đổi trạng thái yêu thích và thêm/bớt nước dùng `fetch()` với CSRF, cập nhật ngay calo, tỷ lệ macro, nước và cảnh báo; form HTML vẫn hoạt động khi JavaScript tắt. Nút gửi được khóa trong lúc xử lý; danh sách món/thực phẩm và tìm quán hiển thị loading skeleton.
 - Dashboard Admin cache số liệu tổng quan 30 phút và xóa cache ngay khi bản ghi người dùng, thực phẩm, món, quán hoặc nhật ký thay đổi. Thông báo nghiệp vụ, lỗi API và backup/restore cùng nhãn PDF được dịch qua `lang/vi.json` và `lang/en.json`.
+- Ba slider trang chủ dùng cùng khung cố định ở từng breakpoint (`22rem` trên điện thoại, `27rem` trên tablet, `30rem` trên desktop), chuyển mờ 700 ms, tự chạy và dừng khi rê chuột. Ảnh dùng `object-cover` trong khung nên chuyển slide không đổi chiều cao trang.
+- Đăng nhập người dùng ở `/login`, đăng nhập quản trị ở `/login/admin`. Tài khoản quản trị và biên tập đăng nhập qua cổng Admin; route dinh dưỡng cá nhân bị chặn ở tầng middleware. Dashboard Admin hiển thị số hồ sơ sức khỏe đã/chưa thiết lập, không tính calo hoặc gợi ý món. Menu ba gạch mở ngăn kéo quản trị bên trái trên cả điện thoại và desktop.
+- Chuông thông báo của hai vai trò lưu vào bảng `notifications`, làm mới mỗi 5 giây và tải lại ngay sau thao tác AJAX. Thông báo được tạo khi thao tác thành công; Admin nhận thêm thông báo khi có đăng ký mới. API chỉ trả thông báo thuộc tài khoản đang đăng nhập. Đây là cơ chế polling gần thời gian thực, không cần WebSocket riêng.
 
 Giới hạn hiện tại: tên thực phẩm, món ăn và quán trong dữ liệu mẫu là tên tiếng Việt; báo cáo PDF tiếng Anh giữ nguyên các tên riêng này. Tìm quán trực tiếp cần API key hợp lệ và quota từ nhà cung cấp.
 
@@ -143,6 +146,8 @@ php artisan serve
 
 Mở `http://127.0.0.1:8000`. Nếu đã tạo virtual host Laragon trỏ document root đến thư mục `public`, dùng địa chỉ trong `APP_URL`.
 
+Sau khi kéo mã mới về máy đã có database, chạy `php artisan migrate` để tạo bảng thông báo. Sau đó dùng `/login` cho người dùng và `/login/admin` cho quản trị. Cần bật JavaScript để mở menu Admin, slider và chuông thông báo.
+
 Nếu cấu hình `MAIL_MAILER=smtp`, mở thêm **một terminal chạy song song** để xử lý hàng đợi email xác minh và đặt lại mật khẩu:
 
 ```powershell
@@ -173,11 +178,11 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh sau cập nhật: 66 test, 303 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
+Kết quả xác minh sau cập nhật: 71 test, 347 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
 
 ## Cấu trúc dữ liệu
 
-Các bảng nghiệp vụ chính gồm `users`, `health_profiles`, `food_groups`, `foods`, `serving_units`, `dishes`, `restaurants`, `daily_logs`, `food_log_entries`, `water_logs`, `weight_entries` và `favorites`. Các bảng liên kết/danh mục bổ sung quản lý nguyên liệu món, thực đơn quán, dị ứng, cấu hình và lịch sử tìm kiếm.
+Các bảng nghiệp vụ chính gồm `users`, `health_profiles`, `food_groups`, `foods`, `serving_units`, `dishes`, `restaurants`, `daily_logs`, `food_log_entries`, `water_logs`, `weight_entries`, `favorites` và `notifications`. Các bảng liên kết/danh mục bổ sung quản lý nguyên liệu món, thực đơn quán, dị ứng, cấu hình và lịch sử tìm kiếm.
 
 ## Bảo mật đã áp dụng
 

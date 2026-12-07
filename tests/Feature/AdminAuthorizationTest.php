@@ -12,7 +12,7 @@ final class AdminAuthorizationTest extends TestCase
 
     public function test_guests_are_redirected_and_users_are_forbidden_from_admin(): void
     {
-        $this->get('/admin')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/login/admin');
 
         $this->actingAs(User::factory()->create())
             ->get('/admin')

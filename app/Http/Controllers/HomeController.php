@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Services\NutritionCalculator;
 use App\Services\NutritionSummary;
 use App\Services\RecommendationService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
@@ -19,8 +20,11 @@ use Illuminate\View\View;
 
 final class HomeController extends Controller
 {
-    public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations): View
+    public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations): View|RedirectResponse
     {
+        if ($request->user()?->isAdmin() || $request->user()?->permission_group_id !== null) {
+            return redirect()->route('admin.dashboard');
+        }
         if (! $request->user()) {
             $catalogReady = Schema::hasTable('restaurants') && Schema::hasTable('dishes');
             $restaurantNames = collect(config('home_media.restaurants'))->pluck('restaurant')->filter()->all();

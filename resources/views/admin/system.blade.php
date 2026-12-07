@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">Vận hành hệ thống</h1></x-slot>
-    <x-admin.navigation />
+
     <div class="grid gap-6 lg:grid-cols-2">
         <form method="POST" action="{{ route('admin.system.maintenance') }}" class="card">@csrf @method('PUT')
             <h2 class="text-xl font-bold">Chế độ bảo trì</h2>

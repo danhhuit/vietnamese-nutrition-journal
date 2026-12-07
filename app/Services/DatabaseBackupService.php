@@ -15,7 +15,7 @@ final class DatabaseBackupService
         'permission_groups', 'users', 'allergy_tags', 'food_groups', 'serving_units', 'foods', 'dishes',
         'restaurants', 'settings', 'health_profiles', 'allergy_tag_health_profile', 'allergy_tag_dish',
         'dish_food', 'dish_restaurant', 'daily_logs', 'food_log_entries', 'water_logs', 'weight_entries',
-        'favorites', 'search_logs', 'activity_logs',
+        'favorites', 'search_logs', 'activity_logs', 'notifications',
     ];
 
     public function create(): string
@@ -45,6 +45,7 @@ final class DatabaseBackupService
         }
 
         $tables = $decoded['tables'];
+        $tables['notifications'] ??= [];
         foreach (self::TABLES as $table) {
             if (! isset($tables[$table]) || ! is_array($tables[$table])) {
                 throw ValidationException::withMessages(['backup' => __('Tệp sao lưu thiếu bảng :table.', ['table' => $table])]);

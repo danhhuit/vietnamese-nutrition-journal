@@ -63,9 +63,9 @@ final class InterfaceAndOperationsTest extends TestCase
         ]);
         Setting::create(['key' => 'maintenance_enabled', 'label' => 'Bảo trì', 'value' => '1', 'type' => 'boolean']);
 
-        $this->get(route('admin.system.index'))->assertRedirect(route('login'));
-        $this->get(route('login'))->assertOk();
-        $this->post(route('login'), [
+        $this->get(route('admin.system.index'))->assertRedirect(route('login.admin'));
+        $this->get(route('login.admin'))->assertOk();
+        $this->post(route('login.admin.store'), [
             'email' => $admin->email,
             'password' => 'AdminPassword123!',
         ])->assertRedirect(route('admin.system.index'));
