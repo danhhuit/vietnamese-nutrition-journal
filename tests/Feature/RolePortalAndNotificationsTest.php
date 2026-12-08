@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Dish;
 use App\Models\User;
-use App\Notifications\ActionNotice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -63,32 +62,6 @@ final class RolePortalAndNotificationsTest extends TestCase
         $id = $user->notifications()->firstOrFail()->id;
         $this->patchJson(route('notifications.read', $id))->assertOk()->assertJsonPath('unread_count', 0);
         $this->actingAs(User::factory()->create())->patchJson(route('notifications.read', $id))->assertNotFound();
-    }
-
-    public function test_notification_history_paginates_and_only_shows_the_current_accounts_notices(): void
-    {
-        $user = User::factory()->create();
-        $other = User::factory()->create();
-        $other->notify(new ActionNotice('Thông báo tài khoản khác', '/profile'));
-
-        foreach (range(1, 21) as $number) {
-            $user->notify(new ActionNotice('Nhật ký mẫu '.$number, '/profile'));
-            $user->notifications()->whereNull('read_at')->update([
-                'created_at' => now()->addMinutes($number),
-            ]);
-            $user->notifications()->latest()->firstOrFail()->markAsRead();
-        }
-
-        $history = route('notifications.history');
-        $this->get($history)->assertRedirect(route('login'));
-        $this->actingAs($user)->get($history)->assertOk()
-            ->assertSee('Nhật ký mẫu 21')->assertDontSee('Thông báo tài khoản khác');
-        $this->get($history.'?page=2')->assertOk()->assertSee('Nhật ký mẫu 1');
-
-        $user->notify(new ActionNotice('Thông báo chưa đọc', '/profile'));
-        $latest = $user->unreadNotifications()->firstOrFail();
-        $this->patch(route('notifications.read', $latest))->assertRedirect($history);
-        $this->assertNotNull($latest->fresh()->read_at);
     }
 
     public function test_admin_receives_notice_for_new_registration(): void

@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 final class NotificationController extends Controller
 {
@@ -23,20 +21,9 @@ final class NotificationController extends Controller
         ]);
     }
 
-    public function history(Request $request): View
-    {
-        return view('notifications.history', [
-            'notifications' => $request->user()->notifications()->latest()->orderByDesc('id')->paginate(20),
-        ]);
-    }
-
-    public function read(Request $request, string $notification): JsonResponse|RedirectResponse
+    public function read(Request $request, string $notification): JsonResponse
     {
         $request->user()->notifications()->whereKey($notification)->firstOrFail()->markAsRead();
-
-        if (! $request->expectsJson()) {
-            return redirect()->route('notifications.history');
-        }
 
         return response()->json(['unread_count' => $request->user()->unreadNotifications()->count()]);
     }

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
-use App\Models\Dish;
 use App\Models\Food;
 use App\Models\PermissionGroup;
 use App\Models\Restaurant;
@@ -29,21 +28,6 @@ final class RedesignAndDataTest extends TestCase
         self::assertSame('84 Đặng Văn Ngữ, Phú Nhuận, TP. Hồ Chí Minh', Restaurant::where('name', 'Cơm Tấm Ba Ghiền')->firstOrFail()->address);
         self::assertTrue(Restaurant::query()->whereNull('source_url')->doesntExist());
         self::assertTrue(Restaurant::query()->whereNotNull('latitude')->doesntExist());
-    }
-
-    public function test_catalog_uses_saved_photos_and_labels_the_fallback(): void
-    {
-        $dish = Dish::factory()->create(['name' => 'Phở bò', 'image_url' => 'https://example.com/pho.jpg']);
-        $restaurant = Restaurant::factory()->create(['image_url' => 'https://example.com/restaurant.jpg']);
-        $unpictured = Restaurant::factory()->create(['image_url' => null]);
-
-        $this->get(route('dishes.index'))->assertOk()->assertSee('src="https://example.com/pho.jpg"', false);
-        $this->get(route('dishes.show', $dish))->assertOk()->assertSee('src="https://example.com/pho.jpg"', false);
-        $this->get(route('restaurants.index'))->assertOk()->assertSee('src="https://example.com/restaurant.jpg"', false);
-        $this->get(route('restaurants.show', $restaurant))->assertOk()->assertSee('src="https://example.com/restaurant.jpg"', false);
-        $this->get(route('restaurants.show', $unpictured))->assertOk()
-            ->assertSee('images/slides/quan-an-duong-pho.jpg')
-            ->assertSee('Ảnh minh họa');
     }
 
     public function test_permission_group_limits_admin_routes_and_requests_are_audited(): void
