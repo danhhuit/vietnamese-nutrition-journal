@@ -8,7 +8,7 @@
 @source "../**/*.blade.php";
 @source "../**/*.js";
 
-@theme { --font-sans: "Source Sans Pro", "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; --color-brand: #f26727; }
+@theme { --font-sans: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; --color-brand: #f26727; }
 
 @layer components {
     .card { @apply rounded-2xl border border-emerald-100 bg-white p-5 text-zinc-950 shadow-sm shadow-emerald-950/5 dark:border-emerald-900 dark:bg-zinc-900 dark:text-zinc-100; }
@@ -60,9 +60,6 @@
 
 /* Foodwagon inspired visual system. Green remains reserved for nutrition and success states. */
 :root { --fw-ink:#3d2b1f; --fw-muted:#705e4d; --fw-orange:#f26727; --fw-yellow:#ffca53; --fw-cream:#fff9ef; --fw-line:#f0dfc8; }
-body { font-family:"Source Sans Pro","Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol"; }
-input,select,textarea,button,.table,.text-muted { font-family:"Open Sans","Source Sans Pro",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif; }
-h1,h2,h3,h4,.site-nav a,.btn,.btn-secondary,.hero-action { font-family:"Source Sans Pro","Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif; }
 body, .app-shell, .auth-shell { background:var(--fw-cream); }
 .dark body, .dark .app-shell, .dark .auth-shell { background:#171510; }
 .site-nav { background:#fff; border-bottom:1px solid var(--fw-line); box-shadow:0 5px 24px rgb(87 57 20 / .06); }
@@ -135,12 +132,9 @@ body, .app-shell, .auth-shell { background:var(--fw-cream); }
 .dark .auth-shell { background:radial-gradient(circle at 85% 20%,#4c2e1b 0,transparent 32%),#171510; }
 .catalog-card { display:block; overflow:hidden; border:1px solid var(--fw-line); border-radius:1.25rem; background:#fff; color:var(--fw-ink); box-shadow:0 10px 25px rgb(87 54 17 / .05); transition:transform .25s ease,box-shadow .25s ease; }
 .catalog-card:hover { transform:translateY(-4px); box-shadow:0 18px 32px rgb(87 54 17 / .12); text-decoration:none; }
-.catalog-card-image, .catalog-card-placeholder { display:block; height:11rem; width:100%; object-fit:cover; }
-.catalog-card-image { transition:transform .45s ease; }
+.catalog-card-image { display:block; height:11rem; width:100%; object-fit:cover; transition:transform .45s ease; }
 .catalog-card:hover .catalog-card-image { transform:scale(1.035); }
-.catalog-card-placeholder { display:grid; place-items:center; background:linear-gradient(135deg,#ffdc9d,#f7b970); color:#a65420; font-size:4rem; font-weight:900; }
 .dark .catalog-card { background:#25211c; border-color:#493b2c; color:#fff7ed; }
-.dark .catalog-card-placeholder { background:linear-gradient(135deg,#5d422a,#8a4b24); color:#ffd49c; }
 #featured-heading, #promoted-dishes-heading { color:var(--fw-ink); }
 .dark #featured-heading, .dark #promoted-dishes-heading { color:#fff7ed; }
 [aria-labelledby="featured-heading"] > div[x-data] { border-color:var(--fw-line); box-shadow:0 16px 35px rgb(87 54 17 / .08); }
@@ -150,3 +144,37 @@ body, .app-shell, .auth-shell { background:var(--fw-cream); }
 [aria-labelledby="featured-heading"] button[aria-label="Quán trước"], [aria-labelledby="featured-heading"] button[aria-label="Quán tiếp theo"] { background:#f26727; }
 [aria-labelledby="promoted-dishes-heading"] button[aria-label="Món trước"], [aria-labelledby="promoted-dishes-heading"] button[aria-label="Món tiếp theo"] { color:#9e451b; }
 @media(max-width:1023px) { .hero-photo-wrap img { clip-path:none; } .hero-photo-wrap::before { content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(to bottom,#ffca53 0%,transparent 35%); } }
+
+.admin-menu-button {
+    @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 font-semibold text-zinc-900 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 dark:border-orange-900 dark:bg-zinc-900 dark:text-orange-100 dark:hover:bg-zinc-800;
+}
+
+.admin-drawer {
+    inset: 0 auto 0 0;
+    width: min(21rem, 90vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    @apply border-r border-orange-200 bg-white text-zinc-900 shadow-2xl dark:border-orange-900 dark:bg-zinc-900 dark:text-zinc-100;
+}
+
+.admin-drawer::backdrop { background: rgb(31 20 14 / .52); }
+body:has(.admin-drawer[open]) { overflow: hidden; }
+.admin-drawer-panel { min-height: 100%; padding: 0 1rem 1.25rem; }
+.admin-drawer-header {
+    @apply sticky top-0 z-10 mb-4 flex items-center justify-between gap-3 border-b border-orange-100 bg-white py-4 dark:border-orange-900 dark:bg-zinc-900;
+}
+
+.admin-nav-link[aria-current] {
+    @apply border-orange-300 bg-orange-100 text-orange-950 dark:border-orange-700 dark:bg-orange-950 dark:text-orange-100;
+}
+.admin-chart-track { @apply h-3 overflow-hidden rounded-full bg-orange-100 dark:bg-zinc-700; }
+.admin-chart-bar { @apply h-full rounded-full bg-orange-600 dark:bg-orange-400; }
+
+@font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Semibold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Black.ttf") format("truetype"); font-style: normal; font-weight: 900; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-It.ttf") format("truetype"); font-style: italic; font-weight: 400; font-display: swap; }

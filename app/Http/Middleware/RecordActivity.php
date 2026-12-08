@@ -15,7 +15,7 @@ final class RecordActivity
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        if ($request->routeIs('notifications.index', 'notifications.read')) {
+        if ($request->routeIs('notifications.*')) {
             return $response;
         }
 

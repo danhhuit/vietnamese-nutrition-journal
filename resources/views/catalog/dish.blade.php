@@ -4,6 +4,9 @@
         <p>{{ $dish->description }}</p>
     </x-slot>
 
+    <x-catalog-image :item="$dish" detail />
+
+
     @if($hasAllergy)
         <div class="mb-5 rounded-xl border border-zinc-500 bg-zinc-100 p-4 font-bold dark:bg-zinc-800">Món này chứa thành phần trùng với dị ứng trong hồ sơ của bạn.</div>
     @endif

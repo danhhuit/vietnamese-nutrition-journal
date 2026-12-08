@@ -9,9 +9,8 @@
     <div data-list-skeleton hidden class="mb-4 hidden grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Đang lọc món"><div class="h-32 rounded-xl bg-emerald-100 dark:bg-zinc-800"></div><div class="h-32 rounded-xl bg-emerald-100 dark:bg-zinc-800"></div><div class="h-32 rounded-xl bg-emerald-100 dark:bg-zinc-800"></div></div>
     <p class="mb-4 font-semibold">{{ trans_choice(':count kết quả', $dishes->total(), ['count' => $dishes->total()]) }}</p>
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">@forelse($dishes as $dish)
-        @php($dishImage = collect(config('home_media.dishes'))->firstWhere('dish', $dish->name)['image'] ?? null)
         <a class="catalog-card group" href="{{ route('dishes.show',$dish) }}">
-            @if($dishImage)<img src="{{ asset($dishImage) }}" alt="" class="catalog-card-image" loading="lazy" width="480" height="280">@else<div class="catalog-card-placeholder" aria-hidden="true">{{ mb_substr($dish->name, 0, 1) }}</div>@endif
+            <x-catalog-image :item="$dish" />
             <div class="p-5"><div class="flex items-start justify-between gap-3"><h2 class="text-lg font-extrabold group-hover:text-[#d9551d]">{{ $dish->name }}</h2><span class="badge shrink-0">{{ round($dish->calories) }} Kcal</span></div><p class="text-muted mt-2 line-clamp-2 text-sm">{{ $dish->description }}</p><p class="mt-4 border-t border-orange-100 pt-3 text-sm font-semibold text-[#735943] dark:border-zinc-700 dark:text-zinc-300">P {{ $dish->protein_g }}g · F {{ $dish->fat_g }}g · C {{ $dish->carb_g }}g</p></div>
         </a>
     @empty<div class="card sm:col-span-2 lg:col-span-3">{{ __('Không tìm thấy món ăn phù hợp.') }}</div>@endforelse</div>
