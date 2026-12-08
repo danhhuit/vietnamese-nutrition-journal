@@ -2,7 +2,27 @@
 
 return [
     // Optional local photos by exact catalog name. These paths are relative to public/.
-    'dishes' => [],
+    'dishes' => [
+        'Bò kho' => 'images/catalog/bo-kho.jpg',
+        'Bún chả' => 'images/catalog/bun-cha.jpg',
+        'Bún riêu' => 'images/catalog/bun-rieu.jpg',
+        'Canh chua cá' => 'images/catalog/canh-chua-ca.jpg',
+        'Cao lầu' => 'images/catalog/cao-lau.jpg',
+        'Cháo gà' => 'images/catalog/chao-ga.jpg',
+        'Chè đậu xanh' => 'images/catalog/che-dau-xanh.jpg',
+        'Cá kho tộ' => 'images/catalog/ca-kho-to.jpg',
+        'Cơm chiên Dương Châu' => 'images/catalog/com-chien-duong-chau.jpg',
+        'Cơm tấm sườn' => 'images/catalog/com-tam-suon.jpg',
+        'Gỏi cuốn tôm thịt' => 'images/catalog/goi-cuon-tom-thit.jpg',
+        'Hủ tiếu Nam Vang' => 'images/catalog/hu-tieu-nam-vang.jpg',
+        'Mì Quảng' => 'images/catalog/mi-quang.jpg',
+        'Phở gà' => 'images/catalog/pho-ga.jpg',
+        'Salad rau củ' => 'images/catalog/salad-rau-cu.jpg',
+        'Sữa chua trái cây' => 'images/catalog/sua-chua-trai-cay.jpg',
+        'Thịt kho trứng' => 'images/catalog/thit-kho-trung.jpg',
+        'Xôi gà' => 'images/catalog/xoi-ga.jpg',
+        'Đậu hũ sốt cà' => 'images/catalog/dau-hu-sot-ca.jpg',
+    ],
     'restaurants' => [],
 
     'fallback' => [
