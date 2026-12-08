@@ -1,6 +1,6 @@
 # Nhật ký dinh dưỡng & Gợi ý quán ăn món Việt
 
-![Laravel](https://img.shields.io/badge/Laravel-13-red) ![PHP](https://img.shields.io/badge/PHP-8.3%2B-blue) ![Tests](https://img.shields.io/badge/tests-PHPUnit-green)
+![Laravel](https://img.shields.io/badge/Laravel-13-red) ![PHP](https://img.shields.io/badge/PHP-8.4.1%2B-blue) ![Tests](https://img.shields.io/badge/tests-PHPUnit-green)
 
 Tài liệu: [Laravel](https://laravel.com/docs) · [Geoapify Places API](https://apidocs.geoapify.com/docs/places/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Alpine.js](https://alpinejs.dev/start-here)
 
@@ -16,14 +16,14 @@ Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều h�
 - Ghi nhanh món, đổi trạng thái yêu thích và thêm/bớt nước dùng `fetch()` với CSRF, cập nhật ngay calo, tỷ lệ macro, nước và cảnh báo; form HTML vẫn hoạt động khi JavaScript tắt. Nút gửi được khóa trong lúc xử lý; danh sách món/thực phẩm và tìm quán hiển thị loading skeleton.
 - Dashboard Admin cache số liệu tổng quan 30 phút và xóa cache ngay khi bản ghi người dùng, thực phẩm, món, quán hoặc nhật ký thay đổi. Thông báo nghiệp vụ, lỗi API và backup/restore cùng nhãn PDF được dịch qua `lang/vi.json` và `lang/en.json`.
 - Ba slider trang chủ dùng khung cố định theo breakpoint, chuyển mờ 700 ms, tự chạy và dừng khi rê chuột. Hero đầu trang cao hơn trên điện thoại để tiêu đề, ảnh và nút điều hướng không chồng nhau; ảnh dùng `object-cover` nên chuyển slide không đổi chiều cao.
-- Đăng nhập người dùng ở `/login`, đăng nhập quản trị ở `/login/admin`. Tài khoản quản trị và biên tập đăng nhập qua cổng Admin; route dinh dưỡng cá nhân bị chặn ở tầng middleware. Dashboard Admin hiển thị số hồ sơ sức khỏe đã/chưa thiết lập, không tính calo hoặc gợi ý món. Menu ba gạch mở ngăn kéo quản trị bên trái trên cả điện thoại và desktop.
-- Chuông thông báo của hai vai trò lưu vào bảng `notifications`, làm mới mỗi 5 giây và tải lại ngay sau thao tác AJAX. Thông báo được tạo khi thao tác thành công; Admin nhận thêm thông báo khi có đăng ký mới. API chỉ trả thông báo thuộc tài khoản đang đăng nhập. Đây là cơ chế polling gần thời gian thực, không cần WebSocket riêng.
+- Đăng nhập người dùng ở `/login`, đăng nhập quản trị ở `/login/admin`. Tài khoản quản trị và biên tập đăng nhập qua cổng Admin; route dinh dưỡng cá nhân bị chặn ở tầng middleware. Dashboard Admin hiển thị số hồ sơ sức khỏe đã/chưa thiết lập, không tính calo hoặc gợi ý món. Tổng quan hiển thị các biểu đồ thanh theo ba nhóm. Menu quản trị mở ngăn kéo sát mép trái, được đóng bằng nút ×, phím Escape hoặc bấm ngoài menu.
+- Chuông thông báo của hai vai trò lưu vào bảng `notifications`, làm mới mỗi 5 giây và tải lại ngay sau thao tác AJAX. Thông báo được tạo khi thao tác thành công; Admin nhận thêm thông báo khi có đăng ký mới. Mục **Xem tất cả thông báo** mở lịch sử có phân trang và hỗ trợ đánh dấu đã đọc. Lịch sử và API chỉ trả thông báo thuộc tài khoản đang đăng nhập. Đây là cơ chế polling gần thời gian thực, không cần WebSocket riêng.
 
 Giới hạn hiện tại: tên thực phẩm, món ăn và quán trong dữ liệu mẫu là tên tiếng Việt; báo cáo PDF tiếng Anh giữ nguyên các tên riêng này. Tìm quán trực tiếp cần API key hợp lệ và quota từ nhà cung cấp.
 
 Ứng dụng web responsive phục vụ đồ án học phần Lập trình mã nguồn mở. Người dùng có thể tra cứu dinh dưỡng thực phẩm/món Việt, tính nhu cầu cá nhân, tìm quán bán món, ghi nhật ký 4 bữa và theo dõi báo cáo. Giao diện lấy cảm hứng từ [Foodwagon của ThemeWagon](https://preview.themewagon.com/foodwagon/v1.0.0/): nền kem, hero vàng ấm, nút cam, ảnh món ăn lớn, ô tìm kiếm nổi và thẻ danh mục rõ ràng. Xanh lá được dùng cho tín hiệu dinh dưỡng và trạng thái thành công. Khu vực quản trị ưu tiên hệ thống, người dùng, nhóm quyền và nhật ký thao tác.
 
-Hệ chữ dùng **Source Sans Pro** cho tiêu đề, điều hướng và nút; **Open Sans** cho biểu mẫu, bảng và thông tin nhỏ. CSS có chuỗi font dự phòng `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Helvetica Neue`, Arial và font emoji hệ thống. Font web tải từ Google Fonts; khi ngoại tuyến, giao diện tự dùng font hệ thống. Mã nguồn không sao chép Bootstrap hoặc bộ ảnh của Foodwagon; ảnh món Việt đã có trong `public/images/slides` được tái sử dụng cho hero, carousel và thẻ danh sách.
+Giao diện và báo cáo PDF dùng **Source Sans Pro**. Phông chữ được đóng gói cùng dự án và dùng được khi ngoại tuyến. Giấy phép SIL Open Font License nằm trong `public/fonts/source-sans-pro`.
 
 Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng cung cấp, được lưu cục bộ trong `public/images/slides`. Slider đầu trang dùng 5 ảnh, carousel món dùng 12 ảnh và carousel quán dùng 7 ảnh nên không phụ thuộc dịch vụ ảnh bên ngoài. Mục **Yêu thích** nằm trên navbar của người dùng; trang hồ sơ người dùng chỉ giữ lối tắt **Hồ sơ thể trạng**, còn Admin không hiển thị các tiện ích dinh dưỡng dành cho người dùng.
 
@@ -31,7 +31,7 @@ Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng 
 
 ## Công nghệ
 
-- PHP 8.3+, Laravel 13, MySQL 8/MariaDB tương thích.
+- PHP 8.4.1+, Laravel 13, MySQL 8/MariaDB tương thích.
 - Blade, Tailwind CSS 4, Alpine.js, Chart.js.
 - DomPDF để xuất báo cáo.
 - PHPUnit, Laravel Pint và Larastan/PHPStan.
@@ -60,6 +60,12 @@ Các module chính và nhiều chức năng mở rộng trong đặc tả đã �
 - 4.3 biểu đồ cân nặng; 4.4 xuất PDF theo khoảng ngày.
 - 5.4 khôi phục mật khẩu; 5.5 tiếng Việt/tiếng Anh cho điều hướng chính và chế độ tối.
 - 6.4 cấu hình hệ số vận động, sàn/điều chỉnh calo, macro và ngưỡng cảnh báo; 6.5 dashboard thống kê tổng quan.
+
+## Ảnh cho danh mục món và quán
+
+Trong Admin, mở **Món Việt** hoặc **Quán ăn**, chọn **Sửa**, dán URL HTTPS trỏ trực tiếp đến tệp ảnh vào ô **URL ảnh** rồi lưu. Ảnh đã lưu được ưu tiên trên cả trang danh sách và trang chi tiết. Ảnh thiếu hoặc tải lỗi sẽ hiển thị ảnh có sẵn với nhãn **Ảnh minh họa**.
+
+Khi muốn đưa ảnh đã được phép sử dụng vào Git, lưu ảnh ở `public/images/catalog` và thêm mục theo đúng tên trong `config/catalog_media.php`. Ví dụ, trong mảng `dishes`, thêm `'Bún chả' => 'images/catalog/bun-cha.jpg'`. Đường dẫn này dùng cho cả dữ liệu hiện có và dữ liệu mẫu mới, không cần chạy seed lại. Nếu đã nhập URL trong Admin, xóa giá trị trong ô URL để dùng ảnh đóng gói.
 
 ## Dữ liệu mẫu
 
@@ -92,7 +98,7 @@ Hãy đổi mật khẩu nếu dùng ngoài môi trường trình diễn cục b
 
 - Laragon đang chạy MySQL trên `127.0.0.1:3306`.
 - Tài khoản MySQL mặc định: `root`, mật khẩu rỗng. Nếu máy đã đổi mật khẩu root, cập nhật `DB_PASSWORD` trong `.env` hoặc dùng `Menu > MySQL > Reset root password` của Laragon.
-- PHP 8.3+, Composer 2, Node.js 22+ và npm.
+- PHP 8.4.1+, Composer 2, Node.js 22+ và npm.
 
 ### 2. Cài dependency và môi trường
 
