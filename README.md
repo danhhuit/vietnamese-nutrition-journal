@@ -29,6 +29,8 @@ Trang chủ dùng 19 ảnh món Việt và mặt tiền quán do người dùng 
 
 > Một số thực phẩm đã được đối chiếu với bảng thành phần 2017 theo mã và trang PDF. Các dòng khác và dinh dưỡng món vẫn là ước tính minh họa. Quán có địa chỉ được kiểm tra qua Michelin Guide; giá chưa xác minh không được hiển thị thành giá thật.
 
+Nguyễn Quốc An kiểm tra bản cập nhật trên Windows với Laragon, xác nhận ảnh món Việt và quán ăn hiển thị, rồi đưa bản cập nhật vào dự án qua [PR #2](https://github.com/danhhuit/vietnamese-nutrition-journal/pull/2).
+
 ## Công nghệ
 
 - PHP 8.4.1+, Laravel 13, MySQL 8/MariaDB tương thích.
