@@ -44,6 +44,7 @@ Route::post('/locale', function (Request $request): RedirectResponse {
 
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:30,1')->name('notifications.index');
+    Route::get('/notifications/history', [NotificationController::class, 'history'])->name('notifications.history');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1')->name('notifications.read');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

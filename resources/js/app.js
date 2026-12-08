@@ -6,6 +6,16 @@ import Chart from 'chart.js/auto';
 window.Alpine = Alpine;
 window.Chart = Chart;
 
+document.addEventListener('error', (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.dataset.catalogFallback) return;
+    const fallback = image.dataset.catalogFallback;
+    delete image.dataset.catalogFallback;
+    image.alt = '';
+    image.src = fallback;
+    image.nextElementSibling?.classList.remove('hidden');
+}, true);
+
 Alpine.data('nutritionSlider', (total, delay = 5000) => ({
     current: 0,
     total,
@@ -41,7 +51,10 @@ Alpine.data('notificationBell', () => ({
             });
             if (response.ok) await this.refresh();
         }
-        if (item.url?.startsWith('/') && !item.url.startsWith('//')) window.location.assign(item.url);
+        if (item.url?.startsWith('/')) {
+            const destination = new URL(item.url, window.location.origin);
+            if (destination.origin === window.location.origin) window.location.assign(destination);
+        }
     },
     init() { this.refresh(); this.timer = setInterval(() => this.refresh(), 5000); this.onRefresh = () => this.refresh(); window.addEventListener('nutrition-notification-created', this.onRefresh); },
     destroy() { if (this.timer) clearInterval(this.timer); window.removeEventListener('nutrition-notification-created', this.onRefresh); },

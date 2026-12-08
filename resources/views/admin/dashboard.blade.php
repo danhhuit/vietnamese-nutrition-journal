@@ -1,10 +1,45 @@
 <x-app-layout>
-    <x-slot name="header"><h1 class="text-2xl font-bold">Quản trị hệ thống</h1></x-slot>
+    <x-slot name="header"><h1 class="text-2xl font-bold">{{ __('Quản trị hệ thống') }}</h1></x-slot>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach(['users' => 'Người dùng', 'health_profiles' => 'Hồ sơ sức khỏe', 'health_profiles_missing' => 'Chưa có hồ sơ sức khỏe', 'foods' => 'Thực phẩm', 'dishes' => 'Món Việt', 'restaurants' => 'Quán ăn', 'searches' => 'Lượt tra cứu', 'logs_today' => 'Nhật ký hôm nay', 'logs_week' => 'Nhật ký tuần này'] as $key => $label)
-            <div class="card"><small>{{ __($label) }}</small><div class="text-3xl font-bold">{{ $stats[$key] }}</div></div>
+    @php
+        $charts = [
+            'Tài khoản và hồ sơ' => [
+                'users' => 'Người dùng',
+                'health_profiles' => 'Hồ sơ sức khỏe',
+                'health_profiles_missing' => 'Chưa có hồ sơ sức khỏe',
+            ],
+            'Danh mục' => [
+                'foods' => 'Thực phẩm',
+                'dishes' => 'Món Việt',
+                'restaurants' => 'Quán ăn',
+            ],
+            'Hoạt động' => [
+                'searches' => 'Lượt tra cứu',
+                'logs_today' => 'Nhật ký hôm nay',
+                'logs_week' => 'Nhật ký tuần này',
+            ],
+        ];
+    @endphp
+
+    <div class="grid gap-5 lg:grid-cols-3">
+        @foreach($charts as $title => $metrics)
+            @php($maximum = max(1, ...array_values(array_intersect_key($stats, $metrics))))
+            <section class="card">
+                <h2 class="mb-4 text-xl font-bold">{{ __($title) }}</h2>
+                <ul class="space-y-4">
+                    @foreach($metrics as $key => $label)
+                        <li>
+                            <div class="mb-1 flex justify-between gap-3">
+                                <span>{{ __($label) }}</span>
+                                <strong>{{ number_format($stats[$key]) }}</strong>
+                            </div>
+                            <div class="admin-chart-track" aria-hidden="true">
+                                <div class="admin-chart-bar" style="width: {{ 100 * $stats[$key] / $maximum }}%"></div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         @endforeach
     </div>
-    <div class="card mt-6"><h2 class="text-xl font-bold">Quản lý tài khoản và cấu hình</h2><p class="mt-2 text-zinc-600 dark:text-zinc-300">Mở bảng chức năng phía trên để quản lý người dùng, dữ liệu, sao lưu và nhật ký thao tác.</p></div>
 </x-app-layout>
