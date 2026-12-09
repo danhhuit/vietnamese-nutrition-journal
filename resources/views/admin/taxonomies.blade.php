@@ -4,7 +4,7 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <section class="card">
-            <h2 class="font-bold">Nhóm thực phẩm</h2>
+            <h2 class="panel-title">Nhóm thực phẩm</h2>
             <form method="POST" action="{{ route('admin.taxonomies.save', 'group') }}" class="mt-3 space-y-2">
                 @csrf
                 <input name="name_vi" class="input" placeholder="Tên Việt" required>
@@ -25,7 +25,7 @@
         </section>
 
         <section class="card">
-            <h2 class="font-bold">Đơn vị khẩu phần</h2>
+            <h2 class="panel-title">Đơn vị khẩu phần</h2>
             <form method="POST" action="{{ route('admin.taxonomies.save', 'unit') }}" class="mt-3 space-y-2">
                 @csrf
                 <input name="name_vi" class="input" placeholder="Tô, chén..." required>
@@ -50,7 +50,7 @@
         </section>
 
         <section class="card">
-            <h2 class="font-bold">Nhãn dị ứng</h2>
+            <h2 class="panel-title">Nhãn dị ứng</h2>
             <form method="POST" action="{{ route('admin.taxonomies.save', 'allergy') }}" class="mt-3 flex gap-2">
                 @csrf
                 <input name="name" class="input" placeholder="Hải sản..." required>

@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <h1 class="auth-heading">{{ __('Đăng ký') }}</h1>
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -39,12 +40,12 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="auth-actions">
             <a class="rounded-md text-sm text-orange-800 underline focus:outline-none focus:ring-2 focus:ring-orange-500 dark:text-orange-200" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="ms-4">
+            <x-primary-button class="grow sm:grow-0">
                 {{ __('Register') }}
             </x-primary-button>
         </div>

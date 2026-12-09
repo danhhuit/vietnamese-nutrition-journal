@@ -9,6 +9,7 @@ use App\Models\Restaurant;
 use App\Models\SearchLog;
 use App\Models\ServingUnit;
 use App\Models\Setting;
+use App\Services\CatalogDiscovery;
 use App\Services\NutritionCalculator;
 use App\Services\NutritionSummary;
 use App\Services\RecommendationService;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
 
 final class HomeController extends Controller
 {
-    public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations): View|RedirectResponse
+    public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations, CatalogDiscovery $catalog): View|RedirectResponse
     {
         if ($request->user()?->isAdmin() || $request->user()?->permission_group_id !== null) {
             return redirect()->route('admin.dashboard');
@@ -47,17 +48,25 @@ final class HomeController extends Controller
             'totals' => $totals,
             'target' => $target,
             'warnings' => $summary->warnings($totals, $target),
-            'recommendations' => $recommendations->forUser($user, max(0, $target - $totals['calories']), limit: 6),
+            'recommendations' => $catalog->loadFavorites($recommendations->forUser($user, max(0, $target - $totals['calories']), limit: 6), $user),
         ]);
     }
 
-    public function search(Request $request): View
+    public function search(Request $request, CatalogDiscovery $catalog): View
     {
         $data = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
         $query = trim($data['q'] ?? '');
-        $foods = Food::search($query)->limit(12)->get();
-        $dishes = Dish::search($query)->limit(12)->get();
-        $restaurants = Restaurant::search($query)->limit(12)->get();
+        $results = function (string $model) use ($catalog, $query, $request) {
+            $builder = $catalog->withEngagement($model::query(), $request->user());
+            if ($query !== '') {
+                $catalog->matchName($builder, $query)->orderBy('name_rank');
+            }
+
+            return $catalog->sort($builder, 'favorites', [])->limit(12)->get();
+        };
+        $foods = $results(Food::class);
+        $dishes = $results(Dish::class);
+        $restaurants = $results(Restaurant::class);
         if ($query !== '') {
             SearchLog::create(['user_id' => Auth::id(), 'query' => $query, 'results_count' => $foods->count() + $dishes->count() + $restaurants->count()]);
         }
@@ -65,9 +74,15 @@ final class HomeController extends Controller
         return view('catalog.search', compact('query', 'foods', 'dishes', 'restaurants'));
     }
 
-    public function foods(Request $request): View
+    public function foods(Request $request, CatalogDiscovery $catalog): View
     {
-        $query = Food::query()->with('foodGroup')->search($request->string('q')->toString());
+        $query = Food::query()->select('foods.*')->with('foodGroup');
+        if ($request->filled('q')) {
+            $catalog->matchName($query, $request->string('q')->toString());
+            if (! $request->filled('sort')) {
+                $query->orderBy('name_rank');
+            }
+        }
         $query->when($request->filled('group'), fn ($q) => $q->where('food_group_id', $request->integer('group')))
             ->when($request->filled('origin'), fn ($q) => $q->where('origin', $request->string('origin')))
             ->when($request->input('energy') === '0-500', fn ($q) => $q->whereBetween('calories', [0, 500]))
@@ -102,21 +117,21 @@ final class HomeController extends Controller
         return view('catalog.food', ['food' => $food->load('foodGroup'), 'units' => ServingUnit::whereIn('applies_to', ['food', 'both'])->get()]);
     }
 
-    public function dishes(Request $request): View
+    public function dishes(Request $request, CatalogDiscovery $catalog): View
     {
-        $query = Dish::query()->search($request->string('q')->toString())
+        $query = $catalog->withEngagement(Dish::query(), $request->user())
             ->when($request->boolean('vegetarian'), fn ($q) => $q->where('is_vegetarian', true))
             ->when($request->boolean('low_calorie'), fn ($q) => $q->where('is_low_calorie', true))
             ->when($request->boolean('high_protein'), fn ($q) => $q->where('is_high_protein', true));
-        [$column, $direction] = match ($request->string('sort')->toString()) {
+        $this->rankCatalogSearch($query, $request, $catalog);
+        $dishes = $catalog->sort($query, $request->string('sort')->toString(), [
+            'name_asc' => ['name', 'asc'],
             'name_desc' => ['name', 'desc'],
             'calories_asc' => ['calories', 'asc'],
             'calories_desc' => ['calories', 'desc'],
             'protein_desc' => ['protein_g', 'desc'],
             'popular' => ['viewed_count', 'desc'],
-            default => ['name', 'asc'],
-        };
-        $dishes = $query->orderBy($column, $direction)->paginate(15)->withQueryString();
+        ])->paginate(15)->withQueryString();
 
         return view('catalog.dishes', compact('dishes'));
     }
@@ -124,34 +139,50 @@ final class HomeController extends Controller
     public function dish(Request $request, Dish $dish): View
     {
         $dish->increment('viewed_count');
-        $dish->load(['ingredients', 'restaurants', 'allergies']);
+        $dish->load(['ingredients', 'restaurants', 'allergies'])->loadCount('favorites');
         $grams = max(1, $request->float('grams', (float) $dish->serving_grams));
         $userAllergies = $request->user()?->healthProfile?->allergies?->modelKeys() ?? [];
+
+        $dish->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $dish)->exists() ?? false;
 
         return view('catalog.dish', ['dish' => $dish, 'grams' => $grams, 'nutrition' => $dish->scaled($grams), 'units' => ServingUnit::whereIn('applies_to', ['dish', 'both'])->get(), 'hasAllergy' => $dish->allergies->whereIn('id', $userAllergies)->isNotEmpty()]);
     }
 
-    public function restaurants(Request $request): View
+    public function restaurants(Request $request, CatalogDiscovery $catalog): View
     {
-        $query = Restaurant::query()->search($request->string('q')->toString())
+        $query = $catalog->withEngagement(Restaurant::query(), $request->user())
             ->when($request->filled('area'), fn ($q) => $q->where('area', $request->string('area')))
             ->when($request->filled('price_level'), fn ($q) => $q->where('price_level', $request->string('price_level')))
             ->withCount('dishes');
-        [$column, $direction] = match ($request->string('sort')->toString()) {
+        $this->rankCatalogSearch($query, $request, $catalog);
+        $restaurants = $catalog->sort($query, $request->string('sort')->toString(), [
+            'name_asc' => ['name', 'asc'],
             'name_desc' => ['name', 'desc'],
             'area_asc' => ['area', 'asc'],
             'dishes_desc' => ['dishes_count', 'desc'],
             'newest' => ['data_updated_at', 'desc'],
-            default => ['name', 'asc'],
-        };
-        $restaurants = $query->orderBy($column, $direction)->paginate(12)->withQueryString();
+        ])->paginate(12)->withQueryString();
 
         return view('catalog.restaurants', ['restaurants' => $restaurants, 'areas' => Restaurant::distinct()->orderBy('area')->pluck('area')]);
     }
 
-    public function restaurant(Restaurant $restaurant): View
+    public function restaurant(Request $request, Restaurant $restaurant, CatalogDiscovery $catalog): View
     {
-        return view('catalog.restaurant', ['restaurant' => $restaurant->load(['dishes' => fn ($q) => $q->wherePivot('is_available', true)])]);
+        $restaurant->load(['dishes' => fn ($q) => $q->wherePivot('is_available', true)])->loadCount('favorites');
+        $restaurant->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $restaurant)->exists() ?? false;
+        $catalog->loadFavorites($restaurant->dishes, $request->user());
+
+        return view('catalog.restaurant', compact('restaurant'));
+    }
+
+    private function rankCatalogSearch(\Illuminate\Database\Eloquent\Builder $query, Request $request, CatalogDiscovery $catalog): void
+    {
+        if ($request->filled('q')) {
+            $catalog->matchName($query, $request->string('q')->toString());
+            if (in_array($request->input('sort'), [null, '', 'favorites'], true)) {
+                $query->orderBy('name_rank');
+            }
+        }
     }
 
     public function compare(Request $request): View
@@ -177,7 +208,7 @@ final class HomeController extends Controller
         return view('tools.calculator', compact('result'));
     }
 
-    public function suggestions(Request $request, NutritionSummary $summary, RecommendationService $service): View
+    public function suggestions(Request $request, NutritionSummary $summary, RecommendationService $service, CatalogDiscovery $catalog): View
     {
         $user = $request->user();
         $log = $user->dailyLogs()->with('entries')->whereDate('logged_on', today())->first()
@@ -186,7 +217,9 @@ final class HomeController extends Controller
         $target = (float) ($user->healthProfile?->daily_calorie_target ?: 2000);
         $remaining = max(0, $target - $totals['calories']);
 
-        return view('catalog.suggestions', ['dishes' => $service->forUser($user, $remaining, $request->string('goal')->toString() ?: null, 24), 'remaining' => $remaining]);
+        $dishes = $catalog->loadFavorites($service->forUser($user, $remaining, $request->string('goal')->toString() ?: null, 24), $user);
+
+        return view('catalog.suggestions', compact('dishes', 'remaining'));
     }
 
     public function about(): View

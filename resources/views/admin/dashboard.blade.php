@@ -25,7 +25,7 @@
         @foreach($charts as $title => $metrics)
             @php($maximum = max(1, ...array_values(array_intersect_key($stats, $metrics))))
             <section class="card">
-                <h2 class="mb-4 text-xl font-bold">{{ __($title) }}</h2>
+                <h2 class="panel-title mb-4">{{ __($title) }}</h2>
                 <ul class="space-y-4">
                     @foreach($metrics as $key => $label)
                         <li>

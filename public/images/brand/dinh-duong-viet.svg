@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 288">
+  <defs>
+    <linearGradient id="bread" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f6be55"/>
+      <stop offset="1" stop-color="#db8427"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10 0)">
+    <circle cx="134" cy="154" r="126" fill="#fffaf3"/>
+    <path d="M169 33a126 126 0 1 1-69 0" fill="none" stroke="#d5682b" stroke-width="7" stroke-linecap="round"/>
+    <path d="m134 3 10.5 20.5 23 3.4-16.7 16.3 4 23-20.8-10.9-20.8 10.9 4-23L100.5 27l23-3.4Z"
+      fill="#eea92c" stroke="#fffaf3" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="none" stroke="#372619" stroke-width="4.8" stroke-linecap="round">
+      <path d="M70 122c8-10-9-17-2-27"/>
+      <path d="M88 121c12-13-12-22 0-37"/>
+      <path d="M106 122c9-10-9-17-2-28"/>
+    </g>
+    <g stroke="#d5682b" stroke-width="4.6" stroke-linejoin="round">
+      <path d="M63 199h52v10c0 13-52 13-52 0Z" fill="#fff7e9"/>
+      <path d="M32 151c3 31 22 54 57 55 35 0 54-24 57-55Z" fill="#fffaf3"/>
+      <ellipse cx="89" cy="149" rx="57" ry="18" fill="#fff7e9"/>
+    </g>
+    <g fill="none" stroke="#372619" stroke-width="4" stroke-linecap="round">
+      <path d="M42 155c8-11 20-12 30-5 9-10 23-9 31 1 8-8 22-7 32 2"/>
+      <path d="M56 158c9-5 18-4 24 2m-6-12c5 1 13 5 19 13m12-10c5 2 8 4 11 8"/>
+    </g>
+    <path d="M33 152c14 17 99 19 112-1" fill="none" stroke="#d5682b" stroke-width="4.6" stroke-linecap="round"/>
+    <g transform="rotate(24 192 169)">
+      <ellipse cx="192" cy="169" rx="30" ry="72" fill="url(#bread)" stroke="#372619" stroke-width="5.4"/>
+      <ellipse cx="192" cy="169" rx="22.5" ry="63.5" fill="none" stroke="#f8c877" stroke-width="2.4"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M173 163c3-17 21-26 27-41m-24 89c6-18 23-26 29-43" stroke="#f9d78e" stroke-width="8"/>
+        <path d="M173 161c3-17 21-26 27-41m-24 88c6-18 23-26 29-43" stroke="#4b2b16" stroke-width="4.8"/>
+      </g>
+    </g>
+  </g>
+</svg>
