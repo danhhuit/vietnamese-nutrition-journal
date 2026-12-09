@@ -4,27 +4,11 @@
         <p class="mt-1 text-sm">Bạn chủ động cấp vị trí; tọa độ chỉ dùng cho lần tìm kiếm hiện tại và không được lưu vào cơ sở dữ liệu.</p>
     </x-slot>
 
-    <section x-data="{
-        locating: false,
-        locationError: '',
-        locate() {
-            if (!navigator.geolocation) { this.locationError = 'Trình duyệt không hỗ trợ định vị.'; return; }
-            this.locating = true; this.locationError = '';
-            navigator.geolocation.getCurrentPosition(
-                position => {
-                    this.$refs.latitude.value = position.coords.latitude;
-                    this.$refs.longitude.value = position.coords.longitude;
-                    this.$refs.locationForm.submit();
-                },
-                error => {
-                    this.locating = false;
-                    this.locationError = error.code === 1 ? 'Bạn chưa cho phép truy cập vị trí.' : 'Không thể xác định vị trí. Hãy bật định vị và thử lại.';
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
-            );
-        }
-    }" class="card mb-6">
-        <form x-ref="locationForm" method="GET" action="{{ route('restaurants.google') }}" class="grid items-end gap-4 md:grid-cols-3">
+    <section x-data="currentLocation" class="card mb-6">
+        <form x-ref="locationForm" method="GET" action="{{ route('restaurants.google') }}" class="grid items-end gap-4 md:grid-cols-3"
+              data-unsupported-location="{{ __('Trình duyệt không hỗ trợ định vị.') }}"
+              data-denied-location="{{ __('Bạn chưa cho phép truy cập vị trí.') }}"
+              data-failed-location="{{ __('Không thể xác định vị trí. Hãy bật định vị và thử lại.') }}">
             <input x-ref="latitude" type="hidden" name="latitude" value="{{ $latitude }}">
             <input x-ref="longitude" type="hidden" name="longitude" value="{{ $longitude }}">
             @if($dish !== '')<input type="hidden" name="dish" value="{{ $dish }}">@endif

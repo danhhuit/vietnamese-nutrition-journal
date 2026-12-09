@@ -33,7 +33,11 @@ class ProfileTest extends TestCase
             ->assertSee('Hồ sơ thể trạng')
             ->assertDontSee('Ngôn ngữ &amp; giao diện', false);
 
-        self::assertSame(2, substr_count($response->getContent(), route('favorites.index')));
+        $response->assertSee('data-nav-tools', false)
+            ->assertSee('aria-label="Yêu thích"', false)
+            ->assertSee('aria-label="Cập nhật vị trí"', false);
+
+        self::assertSame(1, substr_count($response->getContent(), route('favorites.index')));
     }
 
     public function test_admin_profile_hides_user_nutrition_and_interface_setting_sections(): void

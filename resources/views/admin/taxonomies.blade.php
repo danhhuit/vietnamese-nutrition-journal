@@ -17,9 +17,9 @@
                         @csrf
                         <input name="name_vi" class="input" value="{{ $group->name_vi }}" required>
                         <input name="name_en" class="input" value="{{ $group->name_en }}">
-                        <button class="text-sm font-semibold text-emerald-700">Lưu sửa</button>
+                        <button class="action-edit">Lưu sửa</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['group', $group->id]) }}">@csrf @method('DELETE')<button class="text-sm text-red-600">Xóa</button></form>
+                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['group', $group->id]) }}">@csrf @method('DELETE')<button class="action-delete">Xóa</button></form>
                 </div>
             @endforeach
         </section>
@@ -42,9 +42,9 @@
                         <input name="name_en" class="input" value="{{ $unit->name_en }}">
                         <input name="grams" type="number" step="0.1" class="input" value="{{ $unit->grams }}" required>
                         <select name="applies_to" class="input">@foreach(['both'=>'Tất cả','food'=>'Thực phẩm','dish'=>'Món'] as $key=>$label)<option value="{{ $key }}" @selected($unit->applies_to === $key)>{{ $label }}</option>@endforeach</select>
-                        <button class="text-sm font-semibold text-emerald-700">Lưu sửa</button>
+                        <button class="action-edit">Lưu sửa</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['unit', $unit->id]) }}">@csrf @method('DELETE')<button class="text-sm text-red-600">Xóa</button></form>
+                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['unit', $unit->id]) }}">@csrf @method('DELETE')<button class="action-delete">Xóa</button></form>
                 </div>
             @endforeach
         </section>
@@ -61,9 +61,9 @@
                     <form method="POST" action="{{ route('admin.taxonomies.save', ['allergy', $allergy->id]) }}" class="flex gap-2">
                         @csrf
                         <input name="name" class="input" value="{{ $allergy->name }}" required>
-                        <button class="text-sm font-semibold text-emerald-700">Lưu</button>
+                        <button class="action-edit">Lưu</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['allergy', $allergy->id]) }}">@csrf @method('DELETE')<button class="text-sm text-red-600">Xóa</button></form>
+                    <form method="POST" action="{{ route('admin.taxonomies.destroy', ['allergy', $allergy->id]) }}">@csrf @method('DELETE')<button class="action-delete">Xóa</button></form>
                 </div>
             @endforeach
         </section>

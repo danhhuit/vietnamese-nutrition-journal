@@ -2,8 +2,31 @@
 
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
+import { publishNutrition, refreshNutrition } from './nutrition-sync';
 
 window.Alpine = Alpine;
+
+Alpine.data('currentLocation', () => ({
+    locating: false,
+    locationError: '',
+    locate() {
+        const form = this.$refs.locationForm;
+        if (!navigator.geolocation) {
+            this.locationError = form.dataset.unsupportedLocation;
+            return;
+        }
+        this.locating = true;
+        this.locationError = '';
+        navigator.geolocation.getCurrentPosition(position => {
+            form.elements.latitude.value = position.coords.latitude;
+            form.elements.longitude.value = position.coords.longitude;
+            form.submit();
+        }, error => {
+            this.locating = false;
+            this.locationError = error.code === 1 ? form.dataset.deniedLocation : form.dataset.failedLocation;
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    },
+}));
 window.Chart = Chart;
 
 document.addEventListener('error', (event) => {
@@ -49,7 +72,11 @@ Alpine.data('notificationBell', () => ({
                 method: 'PATCH', credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
             });
-            if (response.ok) await this.refresh();
+            if (response.ok) {
+                publishNutrition('notifications');
+                void refreshNutrition('notifications');
+                await this.refresh();
+            }
         }
         if (item.url?.startsWith('/')) {
             const destination = new URL(item.url, window.location.origin);
@@ -107,16 +134,7 @@ document.addEventListener('submit', async (event) => {
         nutrition.macroPercent = data.macro_percent || nutrition.macroPercent;
         nutrition.waterTotal = data.water_total ?? nutrition.waterTotal;
         nutrition.warnings = data.warnings || nutrition.warnings;
-        if (data.entry) {
-            const list = document.querySelector(`[data-meal-list="${data.entry.meal_type}"]`);
-            if (list) {
-                const row = document.createElement('p');
-                row.className = 'border-t border-zinc-200 py-3 dark:border-zinc-700';
-                row.textContent = `${data.entry.item_name} · ${data.entry.calories} Kcal`;
-                list.append(row);
-            }
-        }
-        if (data.is_favorited !== undefined && button) {
+        if (form.hasAttribute('data-favorite-toggle') && typeof data.is_favorited === 'boolean' && button) {
             const english = document.documentElement.lang === 'en';
             button.textContent = data.is_favorited ? (english ? '♥ Favorited' : '♥ Đã yêu thích') : (english ? '♡ Favorite' : '♡ Yêu thích');
             button.setAttribute('aria-pressed', String(data.is_favorited));
@@ -130,6 +148,9 @@ document.addEventListener('submit', async (event) => {
                 return item;
             }));
         }
+        const topic = form.hasAttribute('data-favorite-toggle') ? 'favorites' : 'journal';
+        publishNutrition(topic);
+        if (topic === 'journal') void refreshNutrition(topic);
         window.dispatchEvent(new CustomEvent('nutrition:updated', { detail: data }));
         window.dispatchEvent(new Event('nutrition-notification-created'));
         Object.values(window.Chart?.instances || {}).forEach((chart) => chart.update());

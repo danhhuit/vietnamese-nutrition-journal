@@ -9,7 +9,10 @@ use App\Models\HealthProfile;
 use App\Models\Restaurant;
 use App\Models\SearchLog;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('notification-poll', fn (Request $request) => Limit::perMinute(60)->by($request->user()->id));
+        RateLimiter::for('notification-read', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
+
         foreach ([User::class, HealthProfile::class, Food::class, Dish::class, Restaurant::class, DailyLog::class, SearchLog::class] as $model) {
             $model::saved(fn () => Cache::forget('admin.dashboard.stats'));
             $model::deleted(fn () => Cache::forget('admin.dashboard.stats'));

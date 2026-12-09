@@ -35,7 +35,7 @@ final class NotificationController extends Controller
         $request->user()->notifications()->whereKey($notification)->firstOrFail()->markAsRead();
 
         if (! $request->expectsJson()) {
-            return redirect()->route('notifications.history');
+            return redirect()->route('notifications.history')->with('nutrition_sync', 'notifications');
         }
 
         return response()->json(['unread_count' => $request->user()->unreadNotifications()->count()]);

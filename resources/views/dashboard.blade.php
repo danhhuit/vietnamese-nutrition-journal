@@ -1,6 +1,7 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">{{ __('Xin chào, :name', ['name' => auth()->user()->name]) }}</h1><p>{{ __('Tổng quan dinh dưỡng hôm nay') }}</p></x-slot>
     <div class="mb-8">@include('home.slider')</div>
+    <section data-sync-region="dashboard">
     @unless($profile)<div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Hãy <a class="font-bold underline" href="{{ route('health-profile.edit') }}">thiết lập hồ sơ thể trạng</a> để nhận hạn mức cá nhân hóa.</div>@endunless
     <div class="grid gap-5 lg:grid-cols-4">
         <div class="card lg:col-span-2"><div class="flex items-end justify-between"><div><p class="text-muted text-sm">{{ __('Năng lượng hôm nay') }}</p><p class="text-4xl font-black text-emerald-700 dark:text-emerald-300">{{ round($totals['calories']) }} <span class="text-base">/ {{ round($target) }} Kcal</span></p></div><span class="text-2xl">{{ min(100,round($totals['calories']/$target*100)) }}%</span></div><div class="mt-4 h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-full bg-emerald-600 dark:bg-emerald-400" style="width:{{ min(100,$totals['calories']/$target*100) }}%"></div></div></div>
@@ -9,4 +10,5 @@
     @foreach($warnings as $warning)<div class="mt-4 rounded-xl p-4 {{ $warning['level']==='danger'?'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100':($warning['level']==='warning'?'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100':'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100') }}">{{ $warning['message'] }}</div>@endforeach
     <div class="mt-8 flex flex-wrap gap-3"><a class="btn" href="{{ route('journal.index') }}">{{ __('Ghi bữa ăn') }}</a><a class="btn-secondary" href="{{ route('suggestions') }}">{{ __('Gợi ý bữa kế tiếp') }}</a><a class="btn-secondary" href="{{ route('reports.index') }}">{{ __('Xem báo cáo') }}</a></div>
     <section class="mt-10"><h2 class="mb-4 text-2xl font-black">{{ __('Gợi ý phù hợp hôm nay') }}</h2><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">@forelse($recommendations as $dish)<a href="{{ route('dishes.show',$dish) }}" class="card transition hover:-translate-y-1"><h3 class="font-bold">{{ $dish->name }}</h3><p class="mt-2 text-emerald-700 dark:text-emerald-300">{{ round($dish->calories) }} Kcal • {{ $dish->protein_g }}g đạm</p><p class="text-muted mt-1 text-sm">{{ __(':count quán có bán', ['count' => $dish->restaurants->count()]) }}</p></a>@empty<p>Hãy bổ sung dữ liệu hoặc điều chỉnh bộ lọc.</p>@endforelse</div></section>
+    </section>
 </x-app-layout>
