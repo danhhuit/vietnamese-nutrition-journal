@@ -1,8 +1,8 @@
 <x-app-layout><x-slot name="header"><h1 class="text-2xl font-black">Hồ sơ thể trạng & mục tiêu</h1></x-slot><section class="card mx-auto max-w-4xl" x-data="{ editing: @js(!$profile || $errors->any()) }">
     @if($profile)
         <div class="mb-5 flex flex-wrap gap-3">
-            <button type="button" class="btn-secondary" @click="editing = true; $nextTick(() => $refs.birthDate.focus())" :aria-expanded="editing" aria-controls="health-profile-fields">{{ __('Sửa hồ sơ') }}</button>
-            <button type="button" class="btn-secondary text-red-700 dark:text-red-300" @click="$refs.deleteProfile.showModal()">{{ __('Xóa hồ sơ') }}</button>
+            <button type="button" class="action-edit" @click="editing = true; $nextTick(() => $refs.birthDate.focus())" :aria-expanded="editing" aria-controls="health-profile-fields">{{ __('Sửa hồ sơ') }}</button>
+            <button type="button" class="action-delete" @click="$refs.deleteProfile.showModal()">{{ __('Xóa hồ sơ') }}</button>
         </div>
         <dialog x-ref="deleteProfile" class="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-zinc-300 bg-white p-5 text-zinc-900 backdrop:bg-black/50 dark:bg-zinc-900 dark:text-white" aria-labelledby="delete-health-profile-title">
             <h2 id="delete-health-profile-title" class="text-lg font-bold">{{ __('Xóa hồ sơ thể trạng?') }}</h2>
@@ -12,7 +12,7 @@
                 <form method="POST" action="{{ route('health-profile.destroy') }}">
                     @csrf
                     @method('DELETE')
-                    <button class="btn bg-red-700 text-white" type="submit">{{ __('Xác nhận xóa hồ sơ') }}</button>
+                    <button class="action-delete" type="submit">{{ __('Xác nhận xóa hồ sơ') }}</button>
                 </form>
             </div>
         </dialog>
