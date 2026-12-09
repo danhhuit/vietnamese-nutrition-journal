@@ -7,13 +7,14 @@
         <script>try { const theme = localStorage.getItem('nutrition-theme'); if (theme) document.documentElement.classList.toggle('dark', theme === 'dark'); } catch (e) {}</script>
 
         <title>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/dinh-duong-viet.svg') }}">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-zinc-950 antialiased dark:text-zinc-100">
         <main class="auth-shell min-h-screen flex flex-col sm:justify-center items-center px-4 py-10">
-            <a href="/" class="site-brand text-2xl"><span>{{ __('Dinh dưỡng Việt') }}</span><span class="brand-dot" aria-hidden="true"></span></a>
+            <x-site-brand :href="route('home')" class="text-2xl" />
 
             <div class="auth-card mt-6 w-full rounded-3xl p-5 sm:max-w-lg sm:p-8">
                 {{ $slot }}

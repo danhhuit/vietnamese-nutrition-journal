@@ -12,8 +12,8 @@
     }
 @endphp
 
-<nav x-data="{ open: false }" class="site-nav sticky top-0 z-40">
-    <div class="mx-auto flex max-w-7xl items-center gap-2 px-2 py-3 sm:gap-4 sm:px-6 lg:px-8 @unless($adminPortal) xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @endunless">
+<nav x-data="{ open: false }" @class(['site-nav sticky top-0 z-40', 'site-nav--home' => request()->routeIs('home')])>
+    <div class="mx-auto flex max-w-7xl items-center gap-2 px-2 py-2 sm:gap-4 sm:px-6 lg:px-8 @unless($adminPortal) xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @endunless">
         @if($adminPortal)
             <button type="button" @click="$refs.adminDrawer.showModal()" class="admin-menu-button" aria-label="{{ __('Mở menu quản trị') }}" aria-controls="admin-drawer" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -25,9 +25,7 @@
             </button>
         @endif
 
-        <a href="{{ $adminPortal ? route('admin.dashboard') : route('home') }}" class="site-brand min-w-0">
-            <span class="truncate">{{ __('Dinh dưỡng Việt') }}</span><span class="brand-dot" aria-hidden="true"></span>
-        </a>
+        <x-site-brand :href="$adminPortal ? route('admin.dashboard') : route('home')" :icon-only="request()->routeIs('home')" />
 
         @unless($adminPortal)
             <div class="hidden items-center gap-1 whitespace-nowrap lg:flex lg:flex-1 lg:justify-center">

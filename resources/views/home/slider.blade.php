@@ -11,7 +11,7 @@
         @foreach($slides as $index => [$title, $description, $url, $action, $image])
             <article x-cloak :class="current === {{ $index }} ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'" :aria-hidden="(current !== {{ $index }}).toString()" :inert="current !== {{ $index }} ? true : null" class="absolute inset-0 grid items-start transition-opacity duration-700 ease-in-out lg:grid-cols-[1fr_.9fr] lg:items-center">
                 <div class="relative z-10 px-7 pt-10 sm:px-12 sm:pt-12 lg:px-16 lg:pt-0">
-                    <p class="hero-eyebrow">{{ __('DINH DƯỠNG VIỆT • ĂN UỐNG CÓ HIỂU BIẾT') }}</p>
+                    <p class="hero-eyebrow">{{ request()->routeIs('home') ? __('ĂN UỐNG CÓ HIỂU BIẾT') : __('DINH DƯỠNG VIỆT • ĂN UỐNG CÓ HIỂU BIẾT') }}</p>
                     <h1 class="mt-5 max-w-xl text-4xl font-black leading-[1.08] tracking-tight text-[#3d2b1f] sm:text-5xl xl:text-6xl">{{ $title }}</h1>
                     <p class="mt-5 max-w-lg text-base leading-relaxed text-[#694a33] sm:text-lg">{{ $description }}</p>
                     <a href="{{ $url }}" class="hero-action mt-7 inline-flex items-center justify-center px-6 py-3 font-bold">{{ $action }} <span aria-hidden="true" class="ml-3">→</span></a>
