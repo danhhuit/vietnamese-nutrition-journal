@@ -5,7 +5,7 @@
         <ul class="divide-y divide-orange-100 dark:divide-zinc-700">
             @forelse($notifications as $notice)
                 @php($url = $notice->data['url'] ?? null)
-                <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <li @class(['notification-item flex flex-wrap items-center justify-between gap-3 px-3 py-4', 'notification-item-unread' => $notice->unread()])>
                     <div>
                         @if(is_string($url) && preg_match('~^/(?![/\\\\])~', $url))
                             <a class="font-bold underline" href="{{ $url }}">{{ __($notice->data['title'] ?? '') }}</a>
@@ -24,11 +24,11 @@
                             <button class="btn-secondary" type="submit">{{ __('Đánh dấu đã đọc') }}</button>
                         </form>
                     @else
-                        <span class="text-muted text-sm">{{ __('Đã đọc') }}</span>
+                        <span class="badge">{{ __('Đã đọc') }}</span>
                     @endif
                 </li>
             @empty
-                <li>{{ __('Chưa có thông báo.') }}</li>
+                <li class="empty-state">{{ __('Chưa có thông báo.') }}</li>
             @endforelse
         </ul>
         <div class="mt-4">{{ $notifications->links() }}</div>

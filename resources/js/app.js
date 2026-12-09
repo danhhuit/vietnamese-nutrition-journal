@@ -3,6 +3,7 @@
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 import { publishNutrition, refreshNutrition } from './nutrition-sync';
+import { catalogShare, catalogSuggestions } from './catalog';
 
 window.Alpine = Alpine;
 
@@ -87,6 +88,8 @@ Alpine.data('notificationBell', () => ({
     destroy() { if (this.timer) clearInterval(this.timer); window.removeEventListener('nutrition-notification-created', this.onRefresh); },
 }));
 
+Alpine.data('catalogSuggestions', catalogSuggestions);
+Alpine.data('catalogShare', catalogShare);
 Alpine.start();
 Alpine.store('nutrition', { isLoading: false, totals: {}, macroPercent: {}, waterTotal: 0, warnings: [] });
 
@@ -136,8 +139,16 @@ document.addEventListener('submit', async (event) => {
         nutrition.warnings = data.warnings || nutrition.warnings;
         if (form.hasAttribute('data-favorite-toggle') && typeof data.is_favorited === 'boolean' && button) {
             const english = document.documentElement.lang === 'en';
-            button.textContent = data.is_favorited ? (english ? '♥ Favorited' : '♥ Đã yêu thích') : (english ? '♡ Favorite' : '♡ Yêu thích');
-            button.setAttribute('aria-pressed', String(data.is_favorited));
+            document.querySelectorAll('[data-favorite-toggle]').forEach((target) => {
+                if (target.action !== form.action) return;
+                const toggle = target.querySelector('button');
+                if (!toggle) return;
+                const count = toggle.querySelector('[data-favorite-count]');
+                if (count) count.textContent = data.favorite_count;
+                else toggle.textContent = data.is_favorited ? (english ? '♥ Favorited' : '♥ Đã yêu thích') : (english ? '♡ Favorite' : '♡ Yêu thích');
+                toggle.setAttribute('aria-pressed', String(data.is_favorited));
+                if (target.elements.favorite) target.elements.favorite.value = data.is_favorited ? '0' : '1';
+            });
         }
         if (data.warnings) {
             const box = document.querySelector('[data-nutrition-warnings]');
@@ -150,7 +161,7 @@ document.addEventListener('submit', async (event) => {
         }
         const topic = form.hasAttribute('data-favorite-toggle') ? 'favorites' : 'journal';
         publishNutrition(topic);
-        if (topic === 'journal') void refreshNutrition(topic);
+        if (topic === 'journal' || (topic === 'favorites' && form.closest('[data-sync-region="favorites.index"]'))) void refreshNutrition(topic);
         window.dispatchEvent(new CustomEvent('nutrition:updated', { detail: data }));
         window.dispatchEvent(new Event('nutrition-notification-created'));
         Object.values(window.Chart?.instances || {}).forEach((chart) => chart.update());

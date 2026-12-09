@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">Quản lý người dùng</h1></x-slot>
 
-    <form class="mb-5"><label class="label" for="user-search">Tìm người dùng</label><div class="flex gap-2"><input id="user-search" name="q" class="input max-w-md" value="{{ request('q') }}" placeholder="Tên hoặc email"><button class="btn">Tìm</button></div></form>
+    <form class="card mb-5"><label class="label" for="user-search">Tìm người dùng</label><div class="form-toolbar"><input id="user-search" name="q" class="input max-w-md" value="{{ request('q') }}" placeholder="Tên hoặc email"><button class="btn">Tìm</button></div></form>
     <div class="space-y-4">
         @foreach($users as $user)
             <article data-user-card x-data="{ expanded: false }" class="card p-0 overflow-hidden">
-                <div class="flex items-center justify-between gap-4 p-5">
-                    <div><h2 class="font-semibold">{{ $user->name }}</h2><p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }} · {{ $user->role }} · {{ $user->status }}</p>@unless($user->isAdmin())<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{{ __('Hồ sơ sức khỏe') }}: {{ $user->healthProfile ? __('Đã thiết lập') : __('Chưa thiết lập') }}</p>@endunless</div>
+                <div class="flex flex-wrap items-center justify-between gap-4 p-5">
+                    <div class="min-w-0 wrap-anywhere"><h2 class="panel-title">{{ $user->name }}</h2><p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }} · {{ $user->role }} · {{ $user->status }}</p>@unless($user->isAdmin())<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{{ __('Hồ sơ sức khỏe') }}: {{ $user->healthProfile ? __('Đã thiết lập') : __('Chưa thiết lập') }}</p>@endunless</div>
                     <div class="flex items-center gap-3">
                         @if(auth()->user()->canAccess('view_activity'))<a class="text-sm underline" href="{{ route('admin.activity.index', ['user_id'=>$user->id]) }}">Xem nhật ký</a>@endif
                         <button data-user-card-toggle type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-200 text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-900" @click="expanded = !expanded" :aria-expanded="expanded.toString()" aria-controls="user-controls-{{ $user->id }}" aria-label="Mở hoặc thu gọn tài khoản {{ $user->name }}">

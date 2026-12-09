@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="space-y-6">
+        <div class="grid items-start gap-6 lg:grid-cols-2">
             <div class="card p-4 sm:p-8">
                 <div class="max-w-xl">
                     @include('profile.partials.update-profile-information-form')
@@ -29,7 +29,7 @@
         </div>
     </div>
     @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
-        <div class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <div class="mt-6">
             <div class="card p-4 sm:p-8">
                 <h2 class="text-lg font-medium">Dinh dưỡng & tiện ích</h2>
                 <div class="mt-4">

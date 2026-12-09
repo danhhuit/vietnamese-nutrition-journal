@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-5 rounded-xl {{ $adminPortal ? 'bg-[#3d2b1f] text-white' : 'bg-orange-50 text-[#3d2b1f] dark:bg-[#3d2b1f] dark:text-white' }} p-4">
-        <h1 class="text-xl font-bold">{{ $adminPortal ? __('Đăng nhập quản trị') : __('Đăng nhập người dùng') }}</h1>
+        <h1 class="text-2xl font-black">{{ $adminPortal ? __('Đăng nhập quản trị') : __('Đăng nhập người dùng') }}</h1>
         <p class="mt-1 text-sm">{{ $adminPortal ? __('Quản lý hệ thống, nội dung và tài khoản.') : __('Theo dõi dinh dưỡng và nhật ký của bạn.') }}</p>
     </div>
     <!-- Session Status -->
@@ -36,14 +36,14 @@
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="auth-actions">
             @if (Route::has('password.request'))
                 <a class="rounded-md text-sm text-orange-800 underline focus:outline-none focus:ring-2 focus:ring-orange-500 dark:text-orange-200" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <x-primary-button class="grow sm:grow-0">
                 {{ __('Log in') }}
             </x-primary-button>
         </div>

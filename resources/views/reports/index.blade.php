@@ -1,1 +1,89 @@
-<x-app-layout><x-slot name="header"><h1 class="text-2xl font-black">Báo cáo & thống kê</h1></x-slot><form class="card mb-6 flex flex-wrap items-end gap-3"><div><label class="label">Từ ngày</label><input name="start" type="date" class="input" value="{{ $start->format('Y-m-d') }}"></div><div><label class="label">Đến ngày</label><input name="end" type="date" class="input" value="{{ $end->format('Y-m-d') }}"></div><button class="btn">Xem</button><a class="btn-secondary" download href="{{ route('reports.pdf',['start'=>$start->format('Y-m-d'),'end'=>$end->format('Y-m-d')]) }}">Xuất PDF</a></form><div class="grid gap-5 md:grid-cols-4"><div class="card"><small>Số ngày đạt mục tiêu</small><div class="text-3xl font-black">{{ $daysOnTarget }}</div></div><div class="card"><small>Calo trung bình</small><div class="text-3xl font-black">{{ round($daily->avg('calories') ?: 0) }}</div></div><div class="card"><small>Món ăn nhiều</small><div class="font-bold">{{ $topDishes->join(', ') ?: 'Chưa có dữ liệu' }}</div></div><div class="card"><small>Quán đã ăn nhiều</small><div class="font-bold">{{ $topRestaurants->join(', ') ?: 'Chưa có dữ liệu' }}</div></div></div><div class="mt-6 grid gap-6 lg:grid-cols-3"><div class="card"><h2 class="mb-3 font-bold">Calo so với hạn mức</h2><canvas id="calorieChart"></canvas></div><div class="card"><h2 class="mb-3 font-bold">Tỉ lệ Protein – Fat – Carb</h2><canvas id="macroChart"></canvas></div><div class="card"><h2 class="mb-3 font-bold">Biểu đồ cân nặng</h2><canvas id="weightChart"></canvas></div></div><script>document.addEventListener('DOMContentLoaded',()=>{new Chart(document.getElementById('calorieChart'),{type:'bar',data:{labels:@js($daily->pluck('date')),datasets:[{label:'Kcal nạp',data:@js($daily->pluck('calories')),backgroundColor:'#10b981'},{label:'Hạn mức',data:@js($daily->map(fn()=>round($target))),type:'line',borderColor:'#f97316'}]}});new Chart(document.getElementById('macroChart'),{type:'doughnut',data:{labels:['Protein','Fat','Carb'],datasets:[{data:@js(array_values($macroTotals)),backgroundColor:['#059669','#f59e0b','#3b82f6']}]}});new Chart(document.getElementById('weightChart'),{type:'line',data:{labels:@js($weights->pluck('recorded_on')->map->format('d/m')),datasets:[{label:'Cân nặng (kg)',data:@js($weights->pluck('weight_kg')),borderColor:'#059669'}]}});});</script></x-app-layout>
+
+<x-app-layout>
+    <x-slot name="header"><h1>{{ __('Báo cáo & thống kê') }}</h1></x-slot>
+
+    <form class="card form-toolbar mb-6">
+        <div>
+            <label class="label" for="report-start">{{ __('Từ ngày') }}</label>
+            <input id="report-start" name="start" type="date" class="input" value="{{ $start->format('Y-m-d') }}">
+        </div>
+        <div>
+            <label class="label" for="report-end">{{ __('Đến ngày') }}</label>
+            <input id="report-end" name="end" type="date" class="input" value="{{ $end->format('Y-m-d') }}">
+        </div>
+        <button class="btn">{{ __('Xem') }}</button>
+        <a class="btn-secondary" download href="{{ route('reports.pdf',['start'=>$start->format('Y-m-d'),'end'=>$end->format('Y-m-d')]) }}">{{ __('Xuất PDF') }}</a>
+    </form>
+
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="card metric-card"><dt class="metric-label">{{ __('Số ngày đạt mục tiêu') }}</dt><dd class="metric-value">{{ $daysOnTarget }}</dd></div>
+        <div class="card metric-card"><dt class="metric-label">{{ __('Calo trung bình') }}</dt><dd class="metric-value">{{ round($daily->avg('calories') ?: 0) }} <span class="text-base">Kcal</span></dd></div>
+        <div class="card metric-card"><dt class="metric-label">{{ __('Món ăn nhiều') }}</dt><dd class="font-bold wrap-anywhere">{{ $topDishes->join(', ') ?: __('Chưa có dữ liệu') }}</dd></div>
+        <div class="card metric-card"><dt class="metric-label">{{ __('Quán đã ăn nhiều') }}</dt><dd class="font-bold wrap-anywhere">{{ $topRestaurants->join(', ') ?: __('Chưa có dữ liệu') }}</dd></div>
+    </dl>
+
+    <div class="mt-6 grid gap-5 lg:grid-cols-3">
+        <section class="card">
+            <h2 class="panel-title mb-3" id="report-calorie">{{ __('Calo so với hạn mức') }}</h2>
+            <div class="chart-area"><canvas id="calorieChart" role="img" aria-labelledby="report-calorie"></canvas></div>
+        </section>
+        <section class="card">
+            <h2 class="panel-title mb-3" id="report-macro">{{ __('Tỉ lệ Protein – Fat – Carb') }}</h2>
+            <div class="chart-area"><canvas id="macroChart" role="img" aria-labelledby="report-macro"></canvas></div>
+        </section>
+        <section class="card">
+            <h2 class="panel-title mb-3" id="report-weight">{{ __('Biểu đồ cân nặng') }}</h2>
+            <div class="chart-area"><canvas id="weightChart" role="img" aria-labelledby="report-weight"></canvas></div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const root = document.documentElement;
+            const theme = (token) => getComputedStyle(root).getPropertyValue(token).trim();
+            const options = {
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: () => theme('--ui-title') } } },
+            };
+            const axes = () => ({
+                x: { ticks: { color: () => theme('--ui-muted'), maxTicksLimit: 7 }, grid: { color: () => theme('--ui-edge') } },
+                y: { ticks: { color: () => theme('--ui-muted') }, grid: { color: () => theme('--ui-edge') } },
+            });
+            const charts = [
+                new Chart(document.getElementById('calorieChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: @js($daily->pluck('date')),
+                        datasets: [
+                            { label: @js(__('Kcal nạp')), data: @js($daily->pluck('calories')), backgroundColor: '#16835e', borderRadius: 4 },
+                            { label: @js(__('Hạn mức')), data: @js($daily->map(fn()=>round($target))), type: 'line', borderColor: () => theme('--ui-action'), order: -1 },
+                        ],
+                    },
+                    options: { ...options, scales: axes() },
+                }),
+                new Chart(document.getElementById('macroChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Protein', 'Fat', 'Carb'],
+                        datasets: [{
+                            data: @js(array_values($macroTotals)),
+                            backgroundColor: ['#16835e', '#c46527', '#3b82be'],
+                            borderColor: () => theme('--ui-surface'),
+                        }],
+                    },
+                    options,
+                }),
+                new Chart(document.getElementById('weightChart'), {
+                    type: 'line',
+                    data: {
+                        labels: @js($weights->pluck('recorded_on')->map->format('d/m')),
+                        datasets: [{ label: @js(__('Cân nặng (kg)')), data: @js($weights->pluck('weight_kg')), borderColor: () => theme('--ui-nutrition') }],
+                    },
+                    options: { ...options, scales: axes() },
+                }),
+            ];
+            new MutationObserver(() => charts.forEach(chart => chart.update('none')))
+                .observe(root, { attributes: true, attributeFilter: ['class'] });
+        });
+    </script>
+</x-app-layout>

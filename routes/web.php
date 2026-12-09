@@ -10,27 +10,36 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SystemController as AdminSystemController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\CatalogDiscoveryController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GooglePlacesController;
 use App\Http\Controllers\HealthProfileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NutritionPdfController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Middleware\RecordActivity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/search', [HomeController::class, 'search'])->middleware('nutrition.public')->name('search');
+Route::get('/search/suggestions', [CatalogDiscoveryController::class, 'suggest'])
+    ->middleware(['nutrition.public', 'throttle:catalog-suggest'])->withoutMiddleware(RecordActivity::class)->name('search.suggest');
 Route::get('/foods', [HomeController::class, 'foods'])->middleware('nutrition.public')->name('foods.index');
 Route::get('/foods/{food}', [HomeController::class, 'food'])->middleware('nutrition.public')->name('foods.show');
 Route::get('/dishes', [HomeController::class, 'dishes'])->middleware('nutrition.public')->name('dishes.index');
 Route::get('/dishes/{dish}', [HomeController::class, 'dish'])->middleware('nutrition.public')->name('dishes.show');
+Route::get('/dishes/{dish}/pdf', [NutritionPdfController::class, 'dish'])
+    ->middleware(['nutrition.public', 'throttle:catalog-pdf'])->name('dishes.pdf');
 Route::get('/restaurants', [HomeController::class, 'restaurants'])->middleware('nutrition.public')->name('restaurants.index');
 Route::get('/restaurants/google', GooglePlacesController::class)->middleware(['nutrition.public', 'throttle:30,1'])->name('restaurants.google');
 Route::get('/restaurants/{restaurant}', [HomeController::class, 'restaurant'])->middleware('nutrition.public')->name('restaurants.show');
+Route::post('/{catalog}/{id}/share', [CatalogDiscoveryController::class, 'share'])->whereIn('catalog', ['dishes', 'restaurants'])->whereNumber('id')
+    ->middleware(['nutrition.public', 'throttle:catalog-share'])->withoutMiddleware(RecordActivity::class)->name('catalog.share');
 Route::get('/compare', [HomeController::class, 'compare'])->middleware('nutrition.public')->name('compare');
 Route::match(['get', 'post'], '/calculator', [HomeController::class, 'calculator'])->middleware('nutrition.public')->name('calculator');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
@@ -55,6 +64,7 @@ Route::middleware(['auth', 'active', 'nutrition.user'])->group(function (): void
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
     Route::get('/suggestions', [HomeController::class, 'suggestions'])->name('suggestions');
     Route::get('/health-profile', [HealthProfileController::class, 'edit'])->name('health-profile.edit');
+    Route::get('/health-profile/pdf', [NutritionPdfController::class, 'profile'])->middleware('throttle:catalog-pdf')->name('health-profile.pdf');
     Route::put('/health-profile', [HealthProfileController::class, 'update'])->name('health-profile.update');
     Route::delete('/health-profile', [HealthProfileController::class, 'destroy'])->name('health-profile.destroy');
     Route::patch('/preferences', [HealthProfileController::class, 'preferences'])->name('preferences.update');

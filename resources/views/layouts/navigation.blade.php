@@ -1,14 +1,14 @@
 @php
     $adminPortal = auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null;
     $links = [
-        route('foods.index') => __('Thực phẩm'),
-        route('dishes.index') => __('Món Việt'),
-        route('restaurants.index') => __('Quán ăn'),
-        route('calculator') => __('Công cụ'),
+        [route('foods.index'), __('Thực phẩm'), 'foods.*', 'foods.index'],
+        [route('dishes.index'), __('Món Việt'), 'dishes.*', 'dishes.index'],
+        [route('restaurants.index'), __('Quán ăn'), 'restaurants.*', 'restaurants.index'],
+        [route('calculator'), __('Công cụ'), 'calculator', 'calculator'],
     ];
     if (auth()->check() && !$adminPortal) {
-        $links[route('journal.index')] = __('Nhật ký');
-        $links[route('reports.index')] = __('Thống kê');
+        $links[] = [route('journal.index'), __('Nhật ký'), 'journal.*', 'journal.index'];
+        $links[] = [route('reports.index'), __('Thống kê'), 'reports.*', 'reports.index'];
     }
 @endphp
 
@@ -25,12 +25,14 @@
             </button>
         @endif
 
-        <a href="{{ $adminPortal ? route('admin.dashboard') : route('home') }}" class="min-w-0 truncate text-sm font-extrabold tracking-tight text-white hover:no-underline sm:text-lg">{{ __('Dinh dưỡng Việt') }}<span class="text-[#f26727]">.</span></a>
+        <a href="{{ $adminPortal ? route('admin.dashboard') : route('home') }}" class="site-brand min-w-0">
+            <span class="truncate">{{ __('Dinh dưỡng Việt') }}</span><span class="brand-dot" aria-hidden="true"></span>
+        </a>
 
         @unless($adminPortal)
-            <div class="hidden items-center gap-4 whitespace-nowrap text-sm font-medium text-white lg:flex lg:flex-1 lg:justify-center">
-                @foreach($links as $url => $label)
-                    <a href="{{ $url }}">{{ $label }}</a>
+            <div class="hidden items-center gap-1 whitespace-nowrap lg:flex lg:flex-1 lg:justify-center">
+                @foreach($links as [$url, $label, $section, $page])
+                    <a class="site-nav-link" href="{{ $url }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($page) ? 'page' : 'location' }}" @endif>{{ $label }}</a>
                 @endforeach
             </div>
         @endunless
@@ -38,7 +40,7 @@
         <div class="nav-tools ml-auto" data-nav-tools>
             @unless($adminPortal)
                 @auth
-                    <a href="{{ route('favorites.index') }}" class="nav-icon" aria-label="{{ __('Yêu thích') }}" title="{{ __('Yêu thích') }}">
+                    <a href="{{ route('favorites.index') }}" class="nav-icon" @if(request()->routeIs('favorites.index')) aria-current="page" @endif aria-label="{{ __('Yêu thích') }}" title="{{ __('Yêu thích') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
                     </a>
                 @endauth
@@ -86,10 +88,10 @@
     </div>
 
     @unless($adminPortal)
-        <div id="site-mobile-links" x-show="open" x-cloak x-transition class="space-y-3 border-t border-white/20 px-4 py-4 text-sm text-white lg:hidden">
-            <a href="{{ route('home') }}" class="block">{{ __('Trang chủ') }}</a>
-            @foreach($links as $url => $label)
-                <a class="block" href="{{ $url }}">{{ $label }}</a>
+        <div id="site-mobile-links" x-show="open" x-cloak x-transition class="site-mobile-links grid grid-cols-2 gap-2 px-4 py-4 lg:hidden">
+            <a href="{{ route('home') }}" class="site-nav-link" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Trang chủ') }}</a>
+            @foreach($links as [$url, $label, $section, $page])
+                <a class="site-nav-link" href="{{ $url }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($page) ? 'page' : 'location' }}" @endif>{{ $label }}</a>
             @endforeach
         </div>
     @endunless

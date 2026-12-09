@@ -5,6 +5,10 @@
     </x-slot>
 
     <x-catalog-image :item="$dish" detail />
+    <div class="catalog-detail-actions mb-5 flex flex-wrap items-center gap-3">
+        <x-catalog-actions :item="$dish" :grams="$grams" />
+        <a class="btn-secondary" download href="{{ route('dishes.pdf', ['dish' => $dish, ...($grams >= 1 && $grams <= 3000 ? ['grams' => $grams] : [])]) }}">{{ __('Tải PDF dinh dưỡng') }}</a>
+    </div>
 
 
     @if($hasAllergy)
@@ -69,16 +73,13 @@
                         @csrf
                         <input type="hidden" name="dish_id" value="{{ $dish->id }}">
                         <input type="hidden" name="logged_on" value="{{ now()->toDateString() }}">
-                        <label class="label">Bữa ăn</label>
-                        <select name="meal_type" class="input"><option value="breakfast">Sáng</option><option value="lunch">Trưa</option><option value="dinner">Tối</option><option value="snack">Phụ</option></select>
-                        <label class="label mt-3">Số khẩu phần</label>
-                        <input name="quantity" value="1" type="number" step="0.1" class="input">
+                        <label class="label" for="dish-meal">Bữa ăn</label>
+                        <select id="dish-meal" name="meal_type" class="input"><option value="breakfast">Sáng</option><option value="lunch">Trưa</option><option value="dinner">Tối</option><option value="snack">Phụ</option></select>
+                        <label class="label mt-3" for="dish-quantity">Số khẩu phần</label>
+                        <input id="dish-quantity" name="quantity" value="1" type="number" step="0.1" class="input">
                         <button class="btn mt-4 w-full">Đã ăn món này</button>
                     </form>
-                    <form class="mt-2" method="POST" action="{{ route('favorites.toggle', ['dish', $dish->id]) }}" data-nutrition-ajax data-favorite-toggle>
-                        @csrf
-                        <button class="btn-secondary w-full">Yêu thích</button>
-                    </form>
+
                 </div>
             @endauth
         </aside>

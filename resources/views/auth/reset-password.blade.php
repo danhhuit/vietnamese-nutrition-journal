@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <h1 class="auth-heading">{{ __('Reset Password') }}</h1>
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

@@ -21,14 +21,14 @@
             <!-- Page Heading -->
             @isset($header)
                 <header @if(request()->routeIs('suggestions')) data-sync-region="suggestions-heading" @endif class="page-heading border-b text-zinc-950 dark:text-white">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                    <div class="page-heading-inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
             <!-- Page Content -->
-            <main @if(request()->routeIs('favorites.index', 'notifications.history', 'suggestions', 'health-profile.edit')) data-sync-region="{{ request()->route()->getName() }}" @endif class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+            <main @if(request()->routeIs('favorites.index', 'notifications.history', 'suggestions', 'health-profile.edit')) data-sync-region="{{ request()->route()->getName() }}" @endif class="page-main mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
                 {{ $slot }}
             </main>
             @include('layouts.footer')

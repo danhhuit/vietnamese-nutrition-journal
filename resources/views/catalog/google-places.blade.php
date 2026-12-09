@@ -29,7 +29,7 @@
     @if($error)<div class="card border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100" role="alert">{{ $error }}</div>@endif
 
     @if($configured && !$hasLocation && !$error)
-        <div class="card text-center"><h2 class="text-xl font-bold">Cần vị trí của bạn</h2><p class="mt-2 text-zinc-600 dark:text-zinc-300">Chọn nhu cầu, bán kính rồi bấm “Dùng vị trí hiện tại”. Trình duyệt sẽ hỏi quyền trước khi gửi tọa độ.</p></div>
+        <div class="empty-state"><h2 class="text-xl font-bold">Cần vị trí của bạn</h2><p class="mt-2 text-zinc-600 dark:text-zinc-300">Chọn nhu cầu, bán kính rồi bấm “Dùng vị trí hiện tại”. Trình duyệt sẽ hỏi quyền trước khi gửi tọa độ.</p></div>
     @endif
 
     @if($configured && $hasLocation && (!$error || count($places)))
@@ -61,7 +61,7 @@
                     </div>
                 </article>
             @empty
-                <div class="card md:col-span-2 text-center"><h2 class="font-bold">Chưa tìm thấy quán phù hợp</h2><p class="mt-2 text-sm">Hãy tăng bán kính hoặc chọn “Tất cả nhà hàng”.</p></div>
+                <div class="empty-state"><h2 class="font-bold">Chưa tìm thấy quán phù hợp</h2><p class="mt-2 text-sm">Hãy tăng bán kính hoặc chọn “Tất cả nhà hàng”.</p></div>
             @endforelse
         </div>
     @endif

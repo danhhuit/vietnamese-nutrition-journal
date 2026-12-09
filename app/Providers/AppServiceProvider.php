@@ -32,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('notification-poll', fn (Request $request) => Limit::perMinute(60)->by($request->user()->id));
         RateLimiter::for('notification-read', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
+        RateLimiter::for('catalog-suggest', fn (Request $request) => Limit::perMinute(90)->by($request->user()?->id ?? $request->ip()));
+        RateLimiter::for('catalog-share', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?? $request->ip()));
+        RateLimiter::for('catalog-pdf', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?? $request->ip()));
 
         foreach ([User::class, HealthProfile::class, Food::class, Dish::class, Restaurant::class, DailyLog::class, SearchLog::class] as $model) {
             $model::saved(fn () => Cache::forget('admin.dashboard.stats'));
