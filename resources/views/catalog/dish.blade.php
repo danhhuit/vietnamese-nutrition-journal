@@ -75,7 +75,7 @@
                         <input name="quantity" value="1" type="number" step="0.1" class="input">
                         <button class="btn mt-4 w-full">Đã ăn món này</button>
                     </form>
-                    <form class="mt-2" method="POST" action="{{ route('favorites.toggle', ['dish', $dish->id]) }}" data-nutrition-ajax>
+                    <form class="mt-2" method="POST" action="{{ route('favorites.toggle', ['dish', $dish->id]) }}" data-nutrition-ajax data-favorite-toggle>
                         @csrf
                         <button class="btn-secondary w-full">Yêu thích</button>
                     </form>

@@ -6,10 +6,12 @@ use App\Models\DailyLog;
 use App\Models\Dish;
 use App\Models\Food;
 use App\Models\FoodLogEntry;
+use App\Models\WeightEntry;
 use App\Services\NutritionSummary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 final class JournalController extends Controller
@@ -42,10 +44,10 @@ final class JournalController extends Controller
             return response()->json($this->currentState($request, $summary, $log, $data['logged_on'], $isFavorited) + ['entry' => $entry], 201);
         }
 
-        return back()->with('status', __('Đã thêm vào nhật ký.'));
+        return back()->with(['status' => __('Đã thêm vào nhật ký.'), 'nutrition_sync' => 'journal']);
     }
 
-    public function update(Request $request, FoodLogEntry $entry): RedirectResponse
+    public function update(Request $request, FoodLogEntry $entry): RedirectResponse|JsonResponse
     {
         $this->authorizeEntry($request, $entry);
         $data = $request->validate(['quantity' => ['required', 'numeric', 'between:0.1,20']]);
@@ -53,15 +55,23 @@ final class JournalController extends Controller
         $factor = (float) $data['quantity'] / $old;
         $entry->update(['quantity' => $data['quantity'], 'calories' => round((float) $entry->calories * $factor, 1), 'protein_g' => round((float) $entry->protein_g * $factor, 1), 'fat_g' => round((float) $entry->fat_g * $factor, 1), 'carb_g' => round((float) $entry->carb_g * $factor, 1), 'sodium_mg' => round((float) $entry->sodium_mg * $factor, 1), 'sugar_g' => round((float) $entry->sugar_g * $factor, 1)]);
 
-        return back()->with('status', __('Đã cập nhật khẩu phần.'));
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('Đã cập nhật khẩu phần.')]);
+        }
+
+        return back()->with(['status' => __('Đã cập nhật khẩu phần.'), 'nutrition_sync' => 'journal']);
     }
 
-    public function destroy(Request $request, FoodLogEntry $entry): RedirectResponse
+    public function destroy(Request $request, FoodLogEntry $entry): RedirectResponse|JsonResponse
     {
         $this->authorizeEntry($request, $entry);
         $entry->delete();
 
-        return back()->with('status', __('Đã xóa món khỏi nhật ký.'));
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('Đã xóa món khỏi nhật ký.')]);
+        }
+
+        return back()->with(['status' => __('Đã xóa món khỏi nhật ký.'), 'nutrition_sync' => 'journal']);
     }
 
     public function water(Request $request, NutritionSummary $summary): RedirectResponse|JsonResponse
@@ -75,7 +85,7 @@ final class JournalController extends Controller
             return response()->json($this->currentState($request, $summary, $log, $data['logged_on']));
         }
 
-        return back()->with('status', __('Đã ghi lượng nước.'));
+        return back()->with(['status' => __('Đã ghi lượng nước.'), 'nutrition_sync' => 'journal']);
     }
 
     public function removeWater(Request $request, NutritionSummary $summary): RedirectResponse|JsonResponse
@@ -89,16 +99,29 @@ final class JournalController extends Controller
             return response()->json($this->currentState($request, $summary, $log, $data['logged_on']));
         }
 
-        return back()->with('status', __('Đã bỏ lần ghi nước gần nhất.'));
+        return back()->with(['status' => __('Đã bỏ lần ghi nước gần nhất.'), 'nutrition_sync' => 'journal']);
     }
 
     public function weight(Request $request): RedirectResponse
     {
         $data = $request->validate(['recorded_on' => ['required', 'date'], 'weight_kg' => ['required', 'numeric', 'between:30,300']]);
-        $request->user()->weightEntries()->updateOrCreate(['recorded_on' => $data['recorded_on']], ['weight_kg' => $data['weight_kg']]);
-        $request->user()->healthProfile?->update(['weight_kg' => $data['weight_kg']]);
+        $user = $request->user();
+        $day = $request->date('recorded_on')->toDateString();
 
-        return back()->with('status', __('Đã ghi cân nặng.'));
+        DB::transaction(function () use ($user, $day, $data): void {
+            $existing = $user->weightEntries()->whereDate('recorded_on', $day)->first();
+            $storedDate = $existing?->getRawOriginal('recorded_on') ?? $day;
+
+            WeightEntry::upsert([[
+                'user_id' => $user->id,
+                'recorded_on' => $storedDate,
+                'weight_kg' => $data['weight_kg'],
+            ]], ['user_id', 'recorded_on'], ['weight_kg']);
+
+            $user->healthProfile?->update(['weight_kg' => $data['weight_kg']]);
+        });
+
+        return back()->with(['status' => __('Đã ghi cân nặng.'), 'nutrition_sync' => 'profile']);
     }
 
     private function entryData(Dish|Food $item, array $data, float $grams, float $factor): array

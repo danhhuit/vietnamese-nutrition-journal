@@ -25,7 +25,17 @@ final class HealthProfileController extends Controller
         $profile = $request->user()->healthProfile()->updateOrCreate([], array_merge(collect($data)->except('allergy_ids')->all(), ['daily_calorie_target' => $metrics['daily_calories'], 'protein_target_g' => $metrics['protein_g'], 'fat_target_g' => $metrics['fat_g'], 'carb_target_g' => $metrics['carb_g']]));
         $profile->allergies()->sync($data['allergy_ids'] ?? []);
 
-        return back()->with('status', __('Đã cập nhật hồ sơ và hạn mức dinh dưỡng.'));
+        return back()->with(['status' => __('Đã cập nhật hồ sơ và hạn mức dinh dưỡng.'), 'nutrition_sync' => 'profile']);
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->user()->healthProfile?->delete();
+
+        return redirect()->route('health-profile.edit')->with([
+            'status' => __('Đã xóa hồ sơ thể trạng.'),
+            'nutrition_sync' => 'profile',
+        ]);
     }
 
     public function preferences(Request $request): RedirectResponse

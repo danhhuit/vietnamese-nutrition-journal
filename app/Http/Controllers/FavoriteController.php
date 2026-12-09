@@ -49,6 +49,6 @@ final class FavoriteController extends Controller
             ]);
         }
 
-        return back()->with('status', $favorite ? __('Đã bỏ yêu thích.') : __('Đã thêm vào yêu thích.'));
+        return back()->with(['status' => $favorite ? __('Đã bỏ yêu thích.') : __('Đã thêm vào yêu thích.'), 'nutrition_sync' => 'favorites']);
     }
 }

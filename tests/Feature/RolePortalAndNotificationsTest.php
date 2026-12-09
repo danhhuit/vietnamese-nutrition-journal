@@ -65,6 +65,22 @@ final class RolePortalAndNotificationsTest extends TestCase
         $this->actingAs(User::factory()->create())->patchJson(route('notifications.read', $id))->assertNotFound();
     }
 
+    public function test_poll_limit_does_not_block_marking_a_notification_read(): void
+    {
+        $user = User::factory()->create();
+        $user->notify(new ActionNotice('Thông báo', '/profile'));
+        $this->actingAs($user);
+
+        for ($attempt = 0; $attempt < 60; $attempt++) {
+            $this->getJson(route('notifications.index'))->assertOk();
+        }
+
+        $this->getJson(route('notifications.index'))->assertTooManyRequests();
+        $notice = $user->notifications()->firstOrFail();
+        $this->patchJson(route('notifications.read', $notice))
+            ->assertOk()->assertJsonPath('unread_count', 0);
+    }
+
     public function test_notification_history_paginates_and_only_shows_the_current_accounts_notices(): void
     {
         $user = User::factory()->create();

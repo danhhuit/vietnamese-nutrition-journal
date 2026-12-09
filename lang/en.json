@@ -247,5 +247,17 @@
     "Quản trị hệ thống": "System administration",
     "Tài khoản và hồ sơ": "Accounts and profiles",
     "Hoạt động": "Activity",
-    "Ảnh minh họa": "Illustrative photo"
+    "Ảnh minh họa": "Illustrative photo",
+    "Cập nhật vị trí": "Update location",
+    "Đang xác định vị trí...": "Getting your location…",
+    "Trình duyệt không hỗ trợ định vị.": "Your browser does not support location.",
+    "Bạn chưa cho phép truy cập vị trí.": "Location access was denied.",
+    "Không thể xác định vị trí. Hãy bật định vị và thử lại.": "Could not get your location. Enable location and try again.",
+    "Sửa hồ sơ": "Edit health profile",
+    "Xóa hồ sơ": "Delete health profile",
+    "Xóa hồ sơ thể trạng?": "Delete your health profile?",
+    "Các thông tin và mục tiêu trong hồ sơ sẽ bị xóa. Nhật ký dinh dưỡng vẫn được giữ.": "Your profile details and goals will be deleted. Your nutrition journal will be kept.",
+    "Xác nhận xóa hồ sơ": "Confirm deletion",
+    "Đã xóa hồ sơ thể trạng.": "Health profile deleted.",
+    "Bạn có thể sửa và lưu thông tin hồ sơ bên dưới.": "You can edit and save your profile below."
 }

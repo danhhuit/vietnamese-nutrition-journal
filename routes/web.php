@@ -43,9 +43,9 @@ Route::post('/locale', function (Request $request): RedirectResponse {
 })->name('locale.update');
 
 Route::middleware(['auth', 'active'])->group(function (): void {
-    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:30,1')->name('notifications.index');
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:notification-poll')->name('notifications.index');
     Route::get('/notifications/history', [NotificationController::class, 'history'])->name('notifications.history');
-    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->middleware('throttle:30,1')->name('notifications.read');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->middleware('throttle:notification-read')->name('notifications.read');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -56,6 +56,7 @@ Route::middleware(['auth', 'active', 'nutrition.user'])->group(function (): void
     Route::get('/suggestions', [HomeController::class, 'suggestions'])->name('suggestions');
     Route::get('/health-profile', [HealthProfileController::class, 'edit'])->name('health-profile.edit');
     Route::put('/health-profile', [HealthProfileController::class, 'update'])->name('health-profile.update');
+    Route::delete('/health-profile', [HealthProfileController::class, 'destroy'])->name('health-profile.destroy');
     Route::patch('/preferences', [HealthProfileController::class, 'preferences'])->name('preferences.update');
     Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
     Route::post('/journal/entries', [JournalController::class, 'store'])->name('journal.store');
