@@ -65,7 +65,8 @@
                 </button>
                 <div id="navigation-account" x-show="accountOpen" x-cloak class="nav-account-panel absolute right-0 top-full mt-2 grid w-44 gap-1 rounded-xl border border-orange-100 bg-white p-2 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
                     @auth
-                        <a class="rounded-lg px-3 py-2 hover:bg-orange-50 dark:hover:bg-zinc-800" href="{{ route('profile.edit') }}">{{ auth()->user()->name }}</a>
+                        <p class="border-b border-orange-100 px-3 py-2 font-semibold dark:border-zinc-700">{{ __('Xin chào, :name', ['name' => auth()->user()->name]) }}</p>
+                        <a class="rounded-lg px-3 py-2 hover:bg-orange-50 dark:hover:bg-zinc-800" href="{{ route('profile.edit') }}">{{ __('Hồ sơ cá nhân') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button class="w-full rounded-lg px-3 py-2 text-left hover:bg-orange-50 dark:hover:bg-zinc-800" type="submit">{{ __('Đăng xuất') }}</button>
