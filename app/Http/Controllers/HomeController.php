@@ -110,9 +110,11 @@ final class HomeController extends Controller
         return view('catalog.foods', ['foods' => $foods, 'selected' => $selected, 'groups' => FoodGroup::orderBy('name_vi')->get()]);
     }
 
-    public function food(Food $food): View
+    public function food(Request $request, Food $food): View
     {
         $food->increment('viewed_count');
+        $food->loadCount('favorites');
+        $food->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $food)->exists() ?? false;
 
         return view('catalog.food', ['food' => $food->load('foodGroup'), 'units' => ServingUnit::whereIn('applies_to', ['food', 'both'])->get()]);
     }

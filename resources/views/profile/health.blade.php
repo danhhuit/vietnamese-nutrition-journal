@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="text-2xl font-black">
-                Hồ sơ thể trạng & mục tiêu
+                {{ __('Hồ sơ thể trạng & mục tiêu') }}
             </h1>
             @if($profile)
                 <a class="btn" download href="{{ route('health-profile.pdf') }}">{{ __('Xuất hồ sơ PDF') }}</a>
@@ -108,7 +108,7 @@
                         {{-- Ngày sinh --}}
                         <div>
                             <label for="birth_date" class="label">
-                                Ngày sinh
+                                {{ __('Ngày sinh') }}
                             </label>
 
                             <input
@@ -123,7 +123,7 @@
                         {{-- Giới tính --}}
                         <div>
                             <label for="gender" class="label">
-                                Giới tính
+                                {{ __('Giới tính') }}
                             </label>
 
                             <select
@@ -134,14 +134,14 @@
                                     value="male"
                                     @selected(old('gender', $profile?->gender) === 'male')
                                     >
-                                    Nam
+                                    {{ __('Nam') }}
                                 </option>
 
                                 <option
                                     value="female"
                                     @selected(old('gender', $profile?->gender) === 'female')
                                     >
-                                    Nữ
+                                    {{ __('Nữ') }}
                                 </option>
                             </select>
                         </div>
@@ -149,7 +149,7 @@
                         {{-- Chiều cao --}}
                         <div>
                             <label for="height_cm" class="label">
-                                Chiều cao (cm)
+                                {{ __('Chiều cao (cm)') }}
                             </label>
 
                             <input
@@ -166,7 +166,7 @@
                         {{-- Cân nặng hiện tại --}}
                         <div>
                             <label for="weight_kg" class="label">
-                                Cân nặng (kg)
+                                {{ __('Cân nặng (kg)') }}
                             </label>
 
                             <input
@@ -183,7 +183,7 @@
                         {{-- Mức vận động --}}
                         <div>
                             <label for="activity_level" class="label">
-                                Mức vận động
+                                {{ __('Mức vận động') }}
                             </label>
 
                             <select
@@ -201,7 +201,7 @@
                                     value="{{ $k }}"
                                     @selected(old('activity_level', $profile?->activity_level) === $k)
                                     >
-                                    {{ $v }}
+                                    {{ __($v) }}
                                 </option>
                                 @endforeach
                             </select>
@@ -210,7 +210,7 @@
                         {{-- Mục tiêu dinh dưỡng --}}
                         <div>
                             <label for="goal" class="label">
-                                Mục tiêu
+                                {{ __('Mục tiêu') }}
                             </label>
 
                             <select
@@ -226,7 +226,7 @@
                                     value="{{ $k }}"
                                     @selected(old('goal', $profile?->goal) === $k)
                                     >
-                                    {{ $v }}
+                                    {{ __($v) }}
                                 </option>
                                 @endforeach
                             </select>
@@ -237,7 +237,7 @@
                             <label
                                 for="target_weight_kg"
                                 class="label">
-                                Cân nặng mục tiêu
+                                {{ __('Cân nặng mục tiêu') }}
                             </label>
 
                             <input
@@ -267,7 +267,7 @@
                         {{-- Thời hạn mục tiêu --}}
                         <div>
                             <label for="target_date" class="label">
-                                Thời hạn mục tiêu
+                                {{ __('Thời hạn mục tiêu') }}
                             </label>
 
                             <input
@@ -283,7 +283,7 @@
                             <label
                                 for="water_target_ml"
                                 class="label">
-                                Mục tiêu nước (ml)
+                                {{ __('Mục tiêu nước (ml)') }}
                             </label>
 
                             <input
@@ -300,7 +300,7 @@
                     {{-- Dị ứng và hạn chế --}}
                     <fieldset class="mt-5">
                         <legend class="label">
-                            Dị ứng / hạn chế
+                            {{ __('Dị ứng / hạn chế') }}
                         </legend>
 
                         <div class="flex flex-wrap gap-3">
@@ -314,7 +314,7 @@
                                     @checked(in_array($allergy->id, $selectedAllergies))
                                 >
 
-                                {{ $allergy->name }}
+                                {{ __($allergy->name) }}
                             </label>
                             @endforeach
                         </div>
@@ -323,7 +323,7 @@
                     {{-- Nhắc nhở cục bộ --}}
                     <fieldset class="mt-5">
                         <legend class="label">
-                            Nhắc nhở cục bộ
+                            {{ __('Nhắc nhở cục bộ') }}
                         </legend>
 
                         <label>
@@ -333,7 +333,7 @@
                                 value="1"
                                 @checked(data_get($selectedReminders, 'meals' ))>
 
-                            Nhắc giờ ăn
+                            {{ __('Nhắc giờ ăn') }}
                         </label>
 
                         <label class="ml-4">
@@ -343,19 +343,21 @@
                                 value="1"
                                 @checked(data_get($selectedReminders, 'water' ))>
 
-                            Nhắc uống nước
+                            {{ __('Nhắc uống nước') }}
                         </label>
 
                         <button
                             type="button"
                             onclick="enableNutritionReminders(this)"
+                            data-notifications-unsupported="{{ __('Trình duyệt không hỗ trợ') }}"
+                            data-notifications-granted="{{ __('Đã cho phép thông báo') }}"
+                            data-notifications-denied="{{ __('Thông báo chưa được cho phép') }}"
                             class="btn-secondary ml-4">
-                            Cho phép thông báo
+                            {{ __('Cho phép thông báo') }}
                         </button>
 
                         <p class="text-muted mt-2 text-xs">
-                            Thông báo hoạt động cục bộ trên trình duyệt khi
-                            ứng dụng đang mở hoặc còn service worker hoạt động.
+                            {{ __('Thông báo hoạt động cục bộ trên trình duyệt khi ứng dụng đang mở hoặc còn service worker hoạt động.') }}
                         </p>
                     </fieldset>
 
@@ -363,7 +365,7 @@
                     <button
                         class="btn mt-6"
                         type="submit">
-                        Tính lại BMI/BMR/TDEE và lưu
+                        {{ __('Tính lại BMI/BMR/TDEE và lưu') }}
                     </button>
                 </fieldset>
             </div>

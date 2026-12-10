@@ -221,12 +221,12 @@ window.addEventListener('pageshow', () => {
 
 window.enableNutritionReminders = async (button) => {
     if (!('Notification' in window)) {
-        button.textContent = 'Trình duyệt không hỗ trợ';
+        button.textContent = button.dataset.notificationsUnsupported;
         return;
     }
 
     const permission = await Notification.requestPermission();
-    button.textContent = permission === 'granted' ? 'Đã cho phép thông báo' : 'Thông báo chưa được cho phép';
+    button.textContent = permission === 'granted' ? button.dataset.notificationsGranted : button.dataset.notificationsDenied;
 };
 
 async function showReminder(key, title, body) {

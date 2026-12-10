@@ -29,7 +29,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Dinh dưỡng & tiện ích', false)
+            ->assertSee('Dinh dưỡng & tiện ích')
             ->assertSee('Hồ sơ thể trạng')
             ->assertDontSee('Ngôn ngữ &amp; giao diện', false);
 
@@ -48,7 +48,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertDontSee('Dinh dưỡng & tiện ích', false)
+            ->assertDontSee('Dinh dưỡng & tiện ích')
             ->assertDontSee('Hồ sơ thể trạng')
             ->assertDontSee('Ngôn ngữ &amp; giao diện', false)
             ->assertDontSee(route('favorites.index'), false);

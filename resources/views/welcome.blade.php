@@ -1,11 +1,11 @@
 <x-app-layout>
     @include('home.slider')
     <form action="{{ route('search') }}" class="home-search relative z-20 mx-auto mt-3 max-w-5xl p-5 sm:-mt-12 sm:p-7">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p class="eyebrow">{{ __('BẮT ĐẦU TỪ ĐÂY') }}</p><label for="q" class="mt-1 block text-xl font-extrabold text-[#3d2b1f] dark:text-white">{{ __('Hôm nay bạn muốn ăn gì?') }}</label></div><span class="hidden text-sm text-[#7a6858] dark:text-zinc-300 sm:block">{{ __('Tìm món ăn, thực phẩm hoặc quán ăn') }}</span></div>
+        <label for="q" class="mb-4 block text-xl font-extrabold text-[#3d2b1f] dark:text-white">{{ __('Tìm món ăn, thực phẩm hoặc quán ăn') }}</label>
         <div class="flex flex-col gap-3 sm:flex-row"><x-catalog-query id="q" :placeholder="__('Ví dụ: phở bò, bánh mì, cơm tấm...')" /><button class="btn min-w-32">{{ __('Tìm kiếm') }}</button></div>
     </form>
     <section class="mt-14" aria-labelledby="explore-heading">
-        <div class="section-heading"><div><p class="eyebrow">{{ __('KHÁM PHÁ THEO NHU CẦU') }}</p><h2 id="explore-heading">{{ __('Mọi thứ cho một bữa ăn tốt hơn') }}</h2></div></div>
+        <div class="section-heading"><h2 id="explore-heading">{{ __('Tra cứu món Việt') }}</h2></div>
         <div class="grid gap-5 md:grid-cols-3">
             <a href="{{ route('foods.index') }}" class="discovery-card"><h3>{{ __('Tra cứu dinh dưỡng') }}</h3><p>{{ __('Năng lượng, dưỡng chất và nguồn dữ liệu rõ ràng trên mỗi 100g.') }}</p><span class="discovery-link">{{ __('Xem thực phẩm') }} <span aria-hidden="true">→</span></span></a>
             <a href="{{ route('dishes.index') }}" class="discovery-card"><h3>{{ __('Chọn món Việt') }}</h3><p>{{ __('Đối chiếu khẩu phần và tìm món hợp với mục tiêu ăn uống.') }}</p><span class="discovery-link">{{ __('Xem món ăn') }} <span aria-hidden="true">→</span></span></a>
