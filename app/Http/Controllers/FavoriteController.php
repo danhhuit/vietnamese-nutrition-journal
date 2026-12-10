@@ -21,6 +21,7 @@ final class FavoriteController extends Controller
         $favorites = $request->user()->favorites()
             ->with(['favoritable' => fn (MorphTo $query) => $query->morphWithCount([
                 Dish::class => ['favorites'],
+                Food::class => ['favorites'],
                 Restaurant::class => ['favorites'],
             ])])->latest()->get()->filter(fn ($favorite) => $favorite->favoritable !== null);
         $favorites->each(fn ($favorite) => $favorite->favoritable->is_favorited = true);

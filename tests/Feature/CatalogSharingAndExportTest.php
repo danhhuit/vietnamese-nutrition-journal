@@ -57,6 +57,26 @@ final class CatalogSharingAndExportTest extends TestCase
         $this->get(route('favorites.index'))->assertOk()->assertSee($restaurant->name);
     }
 
+    public function test_food_favorites_show_saved_state_and_can_be_removed_from_the_list(): void
+    {
+        $user = User::factory()->create();
+        $food = Food::factory()->create();
+        $toggle = route('favorites.toggle', ['food', $food]);
+
+        $this->actingAs($user)->postJson($toggle, ['favorite' => true])
+            ->assertOk()->assertJsonPath('is_favorited', true);
+        $this->get(route('foods.show', $food))->assertOk()->assertSee('aria-pressed="true"', false);
+        $this->get(route('favorites.index'))->assertOk()->assertSee($food->name)->assertSee($toggle, false);
+
+        $this->actingAs(User::factory()->create())->get(route('favorites.index'))
+            ->assertOk()->assertDontSee($food->name);
+
+        $this->actingAs($user)->postJson($toggle, ['favorite' => false])
+            ->assertOk()->assertJsonPath('is_favorited', false);
+        $this->get(route('favorites.index'))->assertOk()->assertDontSee($food->name);
+        $this->get(route('foods.show', $food))->assertOk()->assertSee('aria-pressed="false"', false);
+    }
+
     public function test_share_events_are_distinct_and_stats_can_be_enabled_without_changing_the_database(): void
     {
         $dish = Dish::factory()->create(['name' => 'Zeta', 'normalized_name' => 'zeta']);

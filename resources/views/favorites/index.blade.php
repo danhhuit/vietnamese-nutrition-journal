@@ -15,7 +15,11 @@
                     <h2 class="panel-title">{{ $item->name }}</h2>
                     <p class="badge mt-3">{{ __($label) }}</p>
                 </a>
-                @if($itemRoute !== 'foods.show')<x-catalog-actions :item="$item" />@endif
+                @if($itemRoute === 'foods.show')
+                    <x-favorite-button :item="$item" type="food" />
+                @else
+                    <x-catalog-actions :item="$item" />
+                @endif
             </article>
         @empty
             <p class="empty-state">{{ __('Chưa có mục yêu thích.') }}</p>
