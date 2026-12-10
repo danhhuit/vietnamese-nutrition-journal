@@ -54,7 +54,7 @@ final class CatalogSharingAndExportTest extends TestCase
             ->assertOk()->assertJsonPath('favorite_count', 0);
         $this->postJson(route('favorites.toggle', ['restaurant', $restaurant]), ['favorite' => true])
             ->assertOk()->assertJsonPath('favorite_count', 1);
-        $this->get(route('favorites.index'))->assertOk()->assertSee($restaurant->name);
+        $this->get(route('favorites.index', ['type' => 'restaurant']))->assertOk()->assertSee($restaurant->name);
     }
 
     public function test_food_favorites_show_saved_state_and_can_be_removed_from_the_list(): void
@@ -66,15 +66,38 @@ final class CatalogSharingAndExportTest extends TestCase
         $this->actingAs($user)->postJson($toggle, ['favorite' => true])
             ->assertOk()->assertJsonPath('is_favorited', true);
         $this->get(route('foods.show', $food))->assertOk()->assertSee('aria-pressed="true"', false);
-        $this->get(route('favorites.index'))->assertOk()->assertSee($food->name)->assertSee($toggle, false);
+        $this->get(route('favorites.index', ['type' => 'food']))->assertOk()->assertSee($food->name)->assertSee($toggle, false);
 
-        $this->actingAs(User::factory()->create())->get(route('favorites.index'))
+        $this->actingAs(User::factory()->create())->get(route('favorites.index', ['type' => 'food']))
             ->assertOk()->assertDontSee($food->name);
 
         $this->actingAs($user)->postJson($toggle, ['favorite' => false])
             ->assertOk()->assertJsonPath('is_favorited', false);
-        $this->get(route('favorites.index'))->assertOk()->assertDontSee($food->name);
+        $this->get(route('favorites.index', ['type' => 'food']))->assertOk()->assertDontSee($food->name);
         $this->get(route('foods.show', $food))->assertOk()->assertSee('aria-pressed="false"', false);
+    }
+
+    public function test_favorites_filter_by_category_and_name_and_paginate(): void
+    {
+        $user = User::factory()->create();
+        $dishes = Dish::factory()->count(11)->sequence(fn ($sequence) => [
+            'name' => 'Favorite Dish '.$sequence->index,
+            'normalized_name' => 'favorite dish '.$sequence->index,
+        ])->create();
+        $restaurant = Restaurant::factory()->create(['name' => 'Separate restaurant']);
+        foreach ($dishes->push($restaurant) as $item) {
+            $user->favorites()->create([
+                'favoritable_type' => $item->getMorphClass(),
+                'favoritable_id' => $item->id,
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('favorites.index', ['q' => 'favorite dish']))
+            ->assertOk()->assertSee('Favorite Dish 10')->assertDontSee('Separate restaurant')->assertSee('page=2');
+        $this->get(route('favorites.index', ['q' => 'favorite dish', 'page' => 2]))
+            ->assertOk()->assertSee('Favorite Dish 0')->assertDontSee('Favorite Dish 10');
+        $this->get(route('favorites.index', ['type' => 'restaurant']))
+            ->assertOk()->assertSee('Separate restaurant')->assertDontSee('Favorite Dish 10');
     }
 
     public function test_share_events_are_distinct_and_stats_can_be_enabled_without_changing_the_database(): void

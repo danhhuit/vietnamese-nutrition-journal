@@ -46,6 +46,25 @@ final class ApplicationSmokeTest extends TestCase
         }
     }
 
+    public function test_language_switch_updates_catalog_details_and_persists_for_signed_in_users(): void
+    {
+        $user = User::factory()->create(['locale' => 'vi']);
+        $dish = Dish::factory()->create();
+        $restaurant = Restaurant::factory()->create();
+        $detail = route('dishes.show', $dish);
+
+        $this->actingAs($user)->from($detail)->post(route('locale.update'), ['locale' => 'en'])
+            ->assertRedirect($detail);
+        $this->assertSame('en', $user->fresh()->locale);
+        $this->get($detail)->assertOk()->assertSee('lang="en"', false)->assertSee('Overview')
+            ->assertSee('Reference ingredients');
+        $this->get(route('restaurants.show', $restaurant))->assertOk()->assertSee('Opening hours');
+        $this->get(route('favorites.index'))->assertOk()->assertSee('Search by name');
+
+        $this->from($detail)->post(route('locale.update'), ['locale' => 'vi'])->assertRedirect($detail);
+        $this->get($detail)->assertOk()->assertSee('lang="vi"', false)->assertSee('Tổng quan');
+    }
+
     public function test_english_preference_translates_primary_navigation(): void
     {
         $user = User::factory()->create(['locale' => 'en']);

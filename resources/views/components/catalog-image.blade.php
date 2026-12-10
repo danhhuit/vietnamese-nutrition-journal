@@ -5,6 +5,9 @@
     $group = $type === 'dish' ? 'dishes' : 'restaurants';
     $featured = collect(config("home_media.{$group}"))->firstWhere($type, $item->name)['image'] ?? null;
     $photo = $item->image_url ?: (config("catalog_media.{$group}")[$item->name] ?? $featured);
+    if ($photo && !$item->image_url && !is_file(public_path(ltrim($photo, '/')))) {
+        $photo = null;
+    }
     $fallback = asset(config("catalog_media.fallback.{$type}"));
 @endphp
 

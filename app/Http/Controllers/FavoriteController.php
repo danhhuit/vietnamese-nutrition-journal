@@ -6,10 +6,10 @@ use App\Models\Dish;
 use App\Models\Food;
 use App\Models\Restaurant;
 use App\Services\NutritionSummary;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\View\View;
 
 final class FavoriteController extends Controller
@@ -18,15 +18,34 @@ final class FavoriteController extends Controller
 
     public function index(Request $request): View
     {
-        $favorites = $request->user()->favorites()
-            ->with(['favoritable' => fn (MorphTo $query) => $query->morphWithCount([
-                Dish::class => ['favorites'],
-                Food::class => ['favorites'],
-                Restaurant::class => ['favorites'],
-            ])])->latest()->get()->filter(fn ($favorite) => $favorite->favoritable !== null);
-        $favorites->each(fn ($favorite) => $favorite->favoritable->is_favorited = true);
+        $type = $request->query('type', 'dish');
+        if (! is_string($type) || ! isset(self::TYPES[$type])) {
+            $type = 'dish';
+        }
+        $term = trim($request->string('q')->limit(100, '')->toString());
+        $model = self::TYPES[$type];
+        $query = $request->user()->favorites()
+            ->whereHasMorph('favoritable', $model, function ($items) use ($term) {
+                if ($term !== '') {
+                    $items->where('normalized_name', 'like', '%'.Food::normalize($term).'%');
+                }
+            })
+            ->with(['favoritable' => fn (MorphTo $relation) => $relation->morphWithCount([
+                $model => ['favorites'],
+            ])])->latest()->orderByDesc('id');
 
-        return view('favorites.index', compact('favorites'));
+        $favorites = $query->paginate(10);
+        if ($favorites->currentPage() > $favorites->lastPage()) {
+            $favorites = $query->paginate(10, page: $favorites->lastPage());
+        }
+        $favorites->appends(['type' => $type, 'q' => $term]);
+        $favorites->each(function ($favorite) {
+            if ($favorite->favoritable) {
+                $favorite->favoritable->is_favorited = true;
+            }
+        });
+
+        return view('favorites.index', compact('favorites', 'type', 'term'));
     }
 
     public function toggle(Request $request, string $type, int $id, NutritionSummary $summary): RedirectResponse|JsonResponse

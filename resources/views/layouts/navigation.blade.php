@@ -50,13 +50,7 @@
                 <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z"/></svg>
             </button>
 
-            <form method="POST" action="{{ route('locale.update') }}">
-                @csrf
-                <select name="locale" aria-label="{{ __('Ngôn ngữ') }}" title="{{ __('Ngôn ngữ') }}" onchange="this.form.submit()" class="locale-select">
-                    <option value="vi" @selected(app()->getLocale()==='vi')>VI</option>
-                    <option value="en" @selected(app()->getLocale()==='en')>EN</option>
-                </select>
-            </form>
+            <x-language-switcher />
 
             @auth
                 <x-notification-bell />
