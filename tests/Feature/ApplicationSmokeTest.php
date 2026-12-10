@@ -89,6 +89,31 @@ final class ApplicationSmokeTest extends TestCase
         $this->get($detail)->assertOk()->assertSee('lang="vi"', false)->assertSee('Tổng quan');
     }
 
+    public function test_journal_and_calculator_follow_the_selected_language(): void
+    {
+        $this->seed();
+        $user = User::where('email', 'user@dinhduong.test')->firstOrFail();
+        $user->update(['locale' => 'en']);
+
+        $this->actingAs($user)->get(route('journal.index'))->assertOk()
+            ->assertSee('Nutrition journal')->assertSee('Breakfast')->assertSee('Beef pho')
+            ->assertSee('Sodium')->assertSee('Add to journal')->assertSee('Water intake')
+            ->assertDontSee('Thêm vào nhật ký')->assertDontSee('Bữa sáng');
+        $this->get(route('calculator'))->assertOk()
+            ->assertSee('BMI, BMR & TDEE calculator')->assertSee('Activity level')
+            ->assertSee('Enter your details to see the results.')->assertDontSee('Tính nhu cầu');
+        $this->post(route('calculator'), [
+            'gender' => 'male', 'weight' => 60, 'height' => 170, 'age' => 25,
+            'activity' => 'moderate', 'goal' => 'maintain',
+        ])->assertOk()->assertSee('Estimated results')->assertSee('Normal')
+            ->assertSee('Daily calorie target');
+
+        $this->from(route('journal.index'))->post(route('locale.update'), ['locale' => 'vi'])
+            ->assertRedirect(route('journal.index'));
+        $this->get(route('journal.index'))->assertOk()->assertSee('Nhật ký dinh dưỡng')->assertSee('Bữa sáng');
+        $this->get(route('calculator'))->assertOk()->assertSee('Tính nhu cầu');
+    }
+
     public function test_english_preference_translates_primary_navigation(): void
     {
         $user = User::factory()->create(['locale' => 'en']);
