@@ -31,9 +31,9 @@
     @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
         <div class="mt-6">
             <div class="card p-4 sm:p-8">
-                <h2 class="text-lg font-medium">Dinh dưỡng & tiện ích</h2>
+                <h2 class="text-lg font-medium">{{ __('Dinh dưỡng & tiện ích') }}</h2>
                 <div class="mt-4">
-                    <a class="btn" href="{{ route('health-profile.edit') }}">Hồ sơ thể trạng</a>
+                    <a class="btn" href="{{ route('health-profile.edit') }}">{{ __('Hồ sơ thể trạng') }}</a>
                 </div>
             </div>
         </div>

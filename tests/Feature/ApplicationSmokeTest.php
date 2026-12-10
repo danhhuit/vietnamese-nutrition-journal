@@ -114,6 +114,29 @@ final class ApplicationSmokeTest extends TestCase
         $this->get(route('calculator'))->assertOk()->assertSee('Tính nhu cầu');
     }
 
+    public function test_profile_forms_use_the_selected_language(): void
+    {
+        $this->seed();
+        $user = User::where('email', 'user@dinhduong.test')->firstOrFail();
+        $user->update(['locale' => 'vi']);
+
+        $this->actingAs($user)->get(route('profile.edit'))->assertOk()
+            ->assertSee('Thông tin cá nhân')->assertSee('Đổi mật khẩu')->assertSee('Xóa tài khoản')
+            ->assertDontSee('Profile Information')->assertDontSee('Current Password');
+        $this->get(route('health-profile.edit'))->assertOk()
+            ->assertSee('Sửa hồ sơ')->assertSee('Xóa hồ sơ')->assertSee('Xuất hồ sơ PDF')
+            ->assertDontSee('Edit health profile')->assertDontSee('Export health profile PDF');
+
+        $this->from(route('profile.edit'))->post(route('locale.update'), ['locale' => 'en'])
+            ->assertRedirect(route('profile.edit'));
+        $this->get(route('profile.edit'))->assertOk()
+            ->assertSee('Profile Information')->assertSee('Update Password')->assertSee('Nutrition tools');
+        $this->get(route('health-profile.edit'))->assertOk()
+            ->assertSee('Health profile & goals')->assertSee('Date of birth')
+            ->assertSee('Allow notifications')->assertSee('Recalculate BMI/BMR/TDEE and save')
+            ->assertDontSee('Ngày sinh');
+    }
+
     public function test_english_preference_translates_primary_navigation(): void
     {
         $user = User::factory()->create(['locale' => 'en']);

@@ -246,5 +246,22 @@
     "Chào mừng bạn đến với Dinh dưỡng Việt": "Chào mừng bạn đến với Dinh dưỡng Việt",
     "Đã cập nhật dữ liệu quản trị": "Đã cập nhật dữ liệu quản trị",
     "Thao tác đã hoàn tất": "Thao tác đã hoàn tất",
-    "Có tài khoản mới đăng ký": "Có tài khoản mới đăng ký"
+    "Có tài khoản mới đăng ký": "Có tài khoản mới đăng ký",
+    "Profile": "Hồ sơ cá nhân",
+    "Profile Information": "Thông tin cá nhân",
+    "Update your account's profile information and email address.": "Cập nhật thông tin cá nhân và địa chỉ email của bạn.",
+    "Update Password": "Đổi mật khẩu",
+    "Ensure your account is using a long, random password to stay secure.": "Dùng mật khẩu dài và khó đoán để bảo vệ tài khoản.",
+    "Current Password": "Mật khẩu hiện tại",
+    "New Password": "Mật khẩu mới",
+    "Save": "Lưu",
+    "Saved.": "Đã lưu.",
+    "Delete Account": "Xóa tài khoản",
+    "Cancel": "Hủy",
+    "Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.": "Khi xóa tài khoản, toàn bộ dữ liệu liên quan sẽ bị xóa vĩnh viễn. Hãy tải xuống những dữ liệu bạn muốn giữ lại trước khi xóa.",
+    "Are you sure you want to delete your account?": "Bạn có chắc muốn xóa tài khoản?",
+    "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.": "Khi xóa tài khoản, toàn bộ dữ liệu liên quan sẽ bị xóa vĩnh viễn. Hãy nhập mật khẩu để xác nhận.",
+    "Your email address is unverified.": "Địa chỉ email của bạn chưa được xác minh.",
+    "Click here to re-send the verification email.": "Gửi lại email xác minh.",
+    "A new verification link has been sent to your email address.": "Liên kết xác minh mới đã được gửi đến email của bạn."
 }
