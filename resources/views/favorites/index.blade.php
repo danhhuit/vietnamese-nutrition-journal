@@ -38,7 +38,7 @@
                 @php($item = $favorite->favoritable)
                 <li class="card flex flex-wrap items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <a class="font-bold" href="{{ route($itemRoute, $item) }}">{{ $item->name }}</a>
+                        <a class="font-bold" href="{{ route($itemRoute, $item) }}">{{ $type === 'restaurant' ? $item->name : __($item->name) }}</a>
                         <span class="ml-2 inline-block rounded-md px-2 py-1 text-xs font-semibold {{ $badgeClass }}">{{ $label }}</span>
                     </div>
                     @if($type === 'food')

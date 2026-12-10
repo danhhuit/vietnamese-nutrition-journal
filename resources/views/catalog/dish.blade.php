@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-3xl font-black">{{ $dish->name }}</h1>
+        <h1 class="text-3xl font-black">{{ __($dish->name) }}</h1>
     </x-slot>
 
     <x-catalog-image :item="$dish" detail />
@@ -12,15 +12,13 @@
 
     <section class="card mb-6" aria-labelledby="dish-overview">
         <h2 id="dish-overview" class="panel-title">{{ __('Tổng quan') }}</h2>
-        @if(filled($dish->description))
-            <p class="mt-2">{{ __($dish->description) }}</p>
-        @endif
+        <p class="mt-2">{{ $dish->overview() ?? __('Chưa có mô tả cho món này.') }}</p>
         <p class="mt-2">{{ __('Một khẩu phần tham khảo :grams g cung cấp khoảng :calories kcal.', [
             'grams' => $dish->serving_grams,
             'calories' => round($dish->calories),
         ]) }}</p>
         @if($dish->ingredients->isNotEmpty())
-            <p class="mt-2">{{ __('Nguyên liệu đã đối chiếu: :items', ['items' => $dish->ingredients->pluck('name')->join(', ')]) }}</p>
+            <p class="mt-2">{{ __('Nguyên liệu đã đối chiếu: :items', ['items' => $dish->ingredients->pluck('name')->map(fn ($name) => __($name))->join(', ')]) }}</p>
         @endif
     </section>
 
@@ -37,14 +35,14 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @foreach($units as $unit)
-                        <button type="button" @click="grams={{ (float) $unit->grams }}" class="badge">{{ $unit->name_vi }}</button>
+                        <button type="button" @click="grams={{ (float) $unit->grams }}" class="badge">{{ __($unit->name_vi) }}</button>
                     @endforeach
                 </div>
                 <button class="btn">{{ __('Quy đổi') }}</button>
             </form>
 
             <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                @foreach(['calories'=>'Kcal','protein_g'=>'Protein','fat_g'=>'Fat','carb_g'=>'Carb','fiber_g'=>'Chất xơ','sodium_mg'=>'Natri','sugar_g'=>'Đường'] as $key=>$label)
+                @foreach(['calories'=>'kcal','protein_g'=>'Đạm','fat_g'=>'Chất béo','carb_g'=>'Tinh bột','fiber_g'=>'Chất xơ','sodium_mg'=>'Natri','sugar_g'=>'Đường'] as $key=>$label)
                     <div class="rounded-xl bg-zinc-100 p-3 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-100">
                         <small>{{ __($label) }}</small>
                         <div class="text-2xl font-black">{{ $nutrition[$key] }}{{ $key === 'calories' ? '' : ($key === 'sodium_mg' ? 'mg' : 'g') }}</div>
@@ -55,7 +53,7 @@
             <h2 class="mt-7 text-xl font-bold">{{ __('Nguyên liệu tham khảo') }}</h2>
             <ul class="mt-2 list-disc pl-5">
                 @forelse($dish->ingredients as $ingredient)
-                    <li>{{ $ingredient->name }} — {{ $ingredient->pivot->grams }}g</li>
+                    <li>{{ __($ingredient->name) }} — {{ $ingredient->pivot->grams }}g</li>
                 @empty<li>{{ __('Chưa đối chiếu công thức nguyên liệu cho món này.') }}</li>@endforelse
             </ul>
             <div class="mt-4 flex gap-2">

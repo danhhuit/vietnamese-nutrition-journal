@@ -42,7 +42,7 @@ class Restaurant extends Model
     public function embedMapUrl(): ?string
     {
         if (! $this->latitude || ! $this->longitude) {
-            return 'https://www.google.com/maps?q='.urlencode($this->name.', '.$this->address).'&output=embed';
+            return 'https://www.google.com/maps?q='.urlencode($this->name.', '.$this->address).'&output=embed&hl='.app()->getLocale();
         }
 
         $latitude = (float) $this->latitude;

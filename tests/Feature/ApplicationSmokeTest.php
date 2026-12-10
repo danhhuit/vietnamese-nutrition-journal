@@ -46,6 +46,30 @@ final class ApplicationSmokeTest extends TestCase
         }
     }
 
+    public function test_seeded_catalog_has_distinct_overviews_in_both_languages(): void
+    {
+        $this->seed();
+
+        foreach (['vi', 'en'] as $locale) {
+            $overviews = trans('catalog_overviews', [], $locale);
+            $this->assertEqualsCanonicalizing(Dish::pluck('name')->all(), array_keys($overviews['dishes']));
+            $this->assertEqualsCanonicalizing(Restaurant::pluck('name')->all(), array_keys($overviews['restaurants']));
+            $this->assertCount(31, array_unique($overviews['dishes']));
+            $this->assertCount(16, array_unique($overviews['restaurants']));
+        }
+
+        $dish = Dish::where('name', 'Bún mắm')->firstOrFail();
+        $restaurant = Restaurant::where('name', 'Bánh Canh Cua Bà Ba')->firstOrFail();
+
+        $this->withSession(['locale' => 'en'])->get(route('dishes.show', $dish))
+            ->assertOk()->assertSee('Fermented fish noodle soup')->assertSee('flavored with fermented fish');
+        $this->get(route('restaurants.show', $restaurant))
+            ->assertOk()->assertSee('on Nguyen Bieu Street', false)
+            ->assertSee('output=embed&amp;hl=en', false);
+        $this->withSession(['locale' => 'vi'])->get(route('dishes.show', $dish))
+            ->assertOk()->assertSee('cá lên men');
+    }
+
     public function test_language_switch_updates_catalog_details_and_persists_for_signed_in_users(): void
     {
         $user = User::factory()->create(['locale' => 'vi']);

@@ -2,7 +2,7 @@
     <a class="catalog-card-link" href="{{ route('dishes.show',$dish) }}">
     <x-catalog-image :item="$dish" />
     <div class="p-5">
-        <h2 class="panel-title">{{ $dish->name }}</h2>
+        <h2 class="panel-title">{{ __($dish->name) }}</h2>
         <p class="nutrition-value mt-2">{{ round($dish->calories) }} Kcal • {{ $dish->protein_g }}g đạm</p><p class="text-muted text-sm">{{ $dish->restaurants->pluck('name')->join(', ') ?: 'Chưa có quán' }}</p>
     </div>
     </a>

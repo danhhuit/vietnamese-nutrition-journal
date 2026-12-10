@@ -44,6 +44,12 @@ class Dish extends Model
         return $term ? $query->where('normalized_name', 'like', '%'.Food::normalize($term).'%') : $query;
     }
 
+    public function overview(): ?string
+    {
+        return trans('catalog_overviews.dishes')[$this->name]
+            ?? (filled($this->description) ? __($this->description) : null);
+    }
+
     public function scaled(float $grams): array
     {
         $factor = $grams / max((float) $this->serving_grams, 1);

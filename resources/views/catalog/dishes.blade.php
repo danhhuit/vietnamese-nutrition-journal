@@ -12,7 +12,7 @@
         <article class="catalog-card catalog-card-with-actions group">
             <a class="catalog-card-link" href="{{ route('dishes.show',$dish) }}">
             <x-catalog-image :item="$dish" />
-            <div class="p-5"><div class="flex items-start justify-between gap-3"><h2 class="panel-title">{{ $dish->name }}</h2><span class="badge shrink-0">{{ round($dish->calories) }} Kcal</span></div><p class="text-muted mt-2 line-clamp-2 text-sm">{{ $dish->description }}</p><p class="mt-4 border-t border-orange-100 pt-3 text-sm font-semibold text-[#735943] dark:border-zinc-700 dark:text-zinc-300">P {{ $dish->protein_g }}g · F {{ $dish->fat_g }}g · C {{ $dish->carb_g }}g</p></div>
+            <div class="p-5"><div class="flex items-start justify-between gap-3"><h2 class="panel-title">{{ __($dish->name) }}</h2><span class="badge shrink-0">{{ round($dish->calories) }} Kcal</span></div><p class="text-muted mt-2 line-clamp-2 text-sm">{{ $dish->overview() }}</p><p class="mt-4 border-t border-orange-100 pt-3 text-sm font-semibold text-[#735943] dark:border-zinc-700 dark:text-zinc-300">P {{ $dish->protein_g }}g · F {{ $dish->fat_g }}g · C {{ $dish->carb_g }}g</p></div>
             </a>
             <x-catalog-actions :item="$dish" />
         </article>
