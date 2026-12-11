@@ -289,8 +289,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
 }
 .site-brand-name { min-width: 0; }
 .site-brand-period { color: var(--fw-orange); }
-.site-nav .site-brand { font-size: clamp(.94rem, 2.6vw, 1.28rem); }
-.site-nav .site-brand[data-brand-style="mark"] {
+.site-nav--home .site-brand {
     --brand-mark-size: clamp(3.5rem, 6vw, 4.75rem);
     filter: drop-shadow(0 3px 5px rgb(105 63 22 / .16));
 }
@@ -303,7 +302,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     border-radius: .7rem;
     padding: .4rem .7rem;
     color: var(--ui-title);
-    font-size: .9375rem;
+    font-size: 1.0625rem;
     font-weight: 700;
 }
 .site-nav .site-nav-link:hover,
@@ -316,7 +315,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     position: relative;
     min-height: 2.875rem;
     padding: .5rem .875rem;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
 }
 .site-nav--home .site-nav-link::after {
     position: absolute;
@@ -486,8 +485,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
 .page-main .table-wrap:focus-visible { outline-offset: 3px; }
 
 @media (max-width: 390px) {
-    .site-nav .site-brand { --brand-mark-size: 2.1rem; font-size: .875rem; gap: .3rem; }
-    .site-nav .site-brand-name { line-height: 1.05; overflow-wrap: anywhere; }
+    .site-nav .site-brand { --brand-mark-size: 2.1rem; }
     .site-nav .nav-tools { gap: .2rem; }
     .site-nav .nav-icon { width: 1.9rem; height: 2.25rem; border-radius: .65rem; }
     .hero-stage > div:has(> .hero-control) { padding: .35rem; }

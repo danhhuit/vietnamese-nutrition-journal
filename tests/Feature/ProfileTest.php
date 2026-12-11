@@ -31,7 +31,7 @@ class ProfileTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Xin chào, '.$user->name,
-                'Hồ sơ sức khỏe cá nhân',
+                'Hồ sơ sức khỏe',
                 'Cài đặt',
                 'Đăng xuất',
             ])

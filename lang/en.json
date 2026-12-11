@@ -539,5 +539,5 @@
     "Đã cho phép thông báo": "Notifications enabled",
     "Thông báo chưa được cho phép": "Notifications are not enabled",
     "Cài đặt": "Settings",
-    "Hồ sơ sức khỏe cá nhân": "Personal health profile"
+    "navigation.health_profile": "Health profile"
 }

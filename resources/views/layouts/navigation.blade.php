@@ -25,7 +25,7 @@
             </button>
         @endif
 
-        <x-site-brand :href="$adminPortal ? route('admin.dashboard') : route('home')" :icon-only="request()->routeIs('home')" />
+        <x-site-brand :href="$adminPortal ? route('admin.dashboard') : route('home')" icon-only />
 
         @unless($adminPortal)
             <div class="hidden items-center gap-1 whitespace-nowrap lg:flex lg:flex-1 lg:justify-center">
@@ -68,7 +68,7 @@
                         <p class="border-b border-orange-100 px-3 py-2 font-semibold dark:border-zinc-700">{{ __('Xin chào, :name', ['name' => auth()->user()->name]) }}</p>
                         @unless($adminPortal)
                             <a class="rounded-lg px-3 py-2 hover:bg-orange-50 dark:hover:bg-zinc-800" href="{{ route('health-profile.edit') }}"
-                                @if(request()->routeIs('health-profile.edit')) aria-current="page" @endif>{{ __('Hồ sơ sức khỏe cá nhân') }}</a>
+                                @if(request()->routeIs('health-profile.edit')) aria-current="page" @endif>{{ __('navigation.health_profile') }}</a>
                         @endunless
                         <a class="rounded-lg px-3 py-2 hover:bg-orange-50 dark:hover:bg-zinc-800" href="{{ route('profile.edit') }}"
                             @if(request()->routeIs('profile.edit')) aria-current="page" @endif>{{ __('Cài đặt') }}</a>

@@ -18,14 +18,22 @@ final class SiteBrandTest extends TestCase
             ->assertDontSee('class="site-brand-name"', false);
     }
 
-    public function test_catalog_and_sign_in_keep_the_name_alongside_the_new_icon(): void
+    public function test_catalog_uses_only_the_logo_in_navigation(): void
     {
-        foreach (['dishes.index', 'login'] as $route) {
-            $this->get(route($route))->assertOk()
-                ->assertSee('data-brand-style="lockup"', false)
-                ->assertSee('class="site-brand-name"', false)
-                ->assertSee('images/brand/dinh-duong-viet.svg');
-        }
+        $response = $this->get(route('dishes.index'))->assertOk();
+        $navigation = str($response->getContent())->after('<nav ')->before('</nav>')->toString();
+
+        self::assertStringContainsString('data-brand-style="mark"', $navigation);
+        self::assertStringContainsString('aria-label="Dinh dưỡng Việt"', $navigation);
+        self::assertStringNotContainsString('class="site-brand-name"', $navigation);
+    }
+
+    public function test_sign_in_keeps_the_name_alongside_the_icon(): void
+    {
+        $this->get(route('login'))->assertOk()
+            ->assertSee('data-brand-style="lockup"', false)
+            ->assertSee('class="site-brand-name"', false)
+            ->assertSee('images/brand/dinh-duong-viet.svg');
     }
 
     public function test_enlarged_navigation_style_is_only_applied_on_home(): void
