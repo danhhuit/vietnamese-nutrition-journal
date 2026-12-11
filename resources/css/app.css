@@ -460,6 +460,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     .auth-heading { margin-bottom: 1.25rem; color: var(--ui-title); font-size: 1.75rem; font-weight: 900; line-height: 1.2; }
     .auth-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.35rem; }
     .chart-area { position: relative; min-width: 0; height: 16rem; }
+    .chart-area canvas { max-width: 100%; }
     .notification-item { border-inline-start: 3px solid transparent; }
     .notification-item-unread { border-inline-start-color: var(--ui-action); background: var(--ui-soft); border-radius: .75rem; }
     .form-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }

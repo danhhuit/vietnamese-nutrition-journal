@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">Quản lý người dùng</h1></x-slot>
 
-    <form class="card mb-5"><label class="label" for="user-search">Tìm người dùng</label><div class="form-toolbar"><input id="user-search" name="q" class="input max-w-md" value="{{ request('q') }}" placeholder="Tên hoặc email"><button class="btn">Tìm</button></div></form>
+    <form class="card mb-5"><label class="label" for="user-search">Tìm người dùng</label><div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:max-w-lg"><input id="user-search" name="q" class="input" value="{{ request('q') }}" placeholder="Tên hoặc email"><button class="btn">Tìm</button></div></form>
     <div class="space-y-4">
         @foreach($users as $user)
             <article data-user-card x-data="{ expanded: false }" class="card p-0 overflow-hidden">
