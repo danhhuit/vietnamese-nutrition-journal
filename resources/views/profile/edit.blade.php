@@ -1,41 +1,21 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-zinc-900 dark:text-zinc-100">
-            {{ __('Profile') }}
-        </h2>
+        <h1 class="text-2xl font-black">{{ __('Cài đặt') }}</h1>
     </x-slot>
 
-    <div class="space-y-6">
-        <div class="grid items-start gap-6 lg:grid-cols-2">
-            <div class="card p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="card p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
-            <div class="card p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-            @endunless
+    <div class="mx-auto grid w-full max-w-2xl gap-5">
+        <div class="card p-5 sm:p-7">
+            @include('profile.partials.update-profile-information-form')
         </div>
+
+        <div class="card p-5 sm:p-7">
+            @include('profile.partials.update-password-form')
+        </div>
+
+        @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
+            <div class="card p-5 sm:p-7">
+                @include('profile.partials.delete-user-form')
+            </div>
+        @endunless
     </div>
-    @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
-        <div class="mt-6">
-            <div class="card p-4 sm:p-8">
-                <h2 class="text-lg font-medium">{{ __('Dinh dưỡng & tiện ích') }}</h2>
-                <div class="mt-4">
-                    <a class="btn" href="{{ route('health-profile.edit') }}">{{ __('Hồ sơ thể trạng') }}</a>
-                </div>
-            </div>
-        </div>
-    @endunless
 </x-app-layout>

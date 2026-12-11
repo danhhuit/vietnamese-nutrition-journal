@@ -21,7 +21,7 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_user_profile_only_keeps_health_tools_and_moves_favorites_to_navigation(): void
+    public function test_user_account_menu_links_health_profile_and_settings_separately(): void
     {
         $user = User::factory()->create();
 
@@ -29,8 +29,14 @@ class ProfileTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Dinh dưỡng & tiện ích')
-            ->assertSee('Hồ sơ thể trạng')
+            ->assertSeeInOrder([
+                'Xin chào, '.$user->name,
+                'Hồ sơ sức khỏe cá nhân',
+                'Cài đặt',
+                'Đăng xuất',
+            ])
+            ->assertSee('href="'.route('health-profile.edit').'"', false)
+            ->assertDontSee('Dinh dưỡng & tiện ích')
             ->assertDontSee('Ngôn ngữ &amp; giao diện', false);
 
         $response->assertSee('data-nav-tools', false)
@@ -49,7 +55,7 @@ class ProfileTest extends TestCase
         $response
             ->assertOk()
             ->assertDontSee('Dinh dưỡng & tiện ích')
-            ->assertDontSee('Hồ sơ thể trạng')
+            ->assertDontSee(route('health-profile.edit'), false)
             ->assertDontSee('Ngôn ngữ &amp; giao diện', false)
             ->assertDontSee(route('favorites.index'), false);
     }
