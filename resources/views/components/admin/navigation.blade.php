@@ -16,7 +16,7 @@
             @if(auth()->user()->canAccess('manage_catalog'))
                 <div class="mt-3 border-t border-orange-100 pt-3 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:border-orange-900">{{ __('Nội dung') }}</div>
                 <a class="admin-nav-link" href="{{ route('admin.foods.index') }}" @if(request()->routeIs('admin.foods.*')) aria-current="{{ request()->routeIs('admin.foods.index') ? 'page' : 'true' }}" @endif>{{ __('Thực phẩm') }}</a>
-                <a class="admin-nav-link" href="{{ route('admin.dishes.index') }}" @if(request()->routeIs('admin.dishes.*')) aria-current="{{ request()->routeIs('admin.dishes.index') ? 'page' : 'true' }}" @endif>{{ __('Món Việt') }}</a>
+                <a class="admin-nav-link" href="{{ route('admin.dishes.index') }}" @if(request()->routeIs('admin.dishes.*')) aria-current="{{ request()->routeIs('admin.dishes.index') ? 'page' : 'true' }}" @endif>{{ __('Món ăn') }}</a>
                 <a class="admin-nav-link" href="{{ route('admin.restaurants.index') }}" @if(request()->routeIs('admin.restaurants.*')) aria-current="{{ request()->routeIs('admin.restaurants.index') ? 'page' : 'true' }}" @endif>{{ __('Quán ăn') }}</a>
                 <a class="admin-nav-link" href="{{ route('admin.taxonomies.index') }}" @if(request()->routeIs('admin.taxonomies.*')) aria-current="{{ request()->routeIs('admin.taxonomies.index') ? 'page' : 'true' }}" @endif>{{ __('Danh mục') }}</a>
             @endif

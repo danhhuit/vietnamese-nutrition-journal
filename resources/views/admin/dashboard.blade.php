@@ -10,7 +10,7 @@
             ],
             'Danh mục' => [
                 'foods' => 'Thực phẩm',
-                'dishes' => 'Món Việt',
+                'dishes' => 'Món ăn',
                 'restaurants' => 'Quán ăn',
             ],
             'Hoạt động' => [

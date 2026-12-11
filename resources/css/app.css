@@ -173,6 +173,13 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
 .admin-chart-track { @apply h-3 overflow-hidden rounded-full bg-orange-100 dark:bg-zinc-700; }
 .admin-chart-bar { @apply h-full rounded-full bg-orange-600 dark:bg-orange-400; }
 
+@font-face {
+    font-family: "Be Vietnam Pro";
+    src: url("../../fonts/be-vietnam-pro/BeVietnamPro-SemiBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
 @font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
 @font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Semibold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
 @font-face { font-family: "Source Sans Pro"; src: url("../../fonts/source-sans-pro/SourceSansPro-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
@@ -289,8 +296,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
 }
 .site-brand-name { min-width: 0; }
 .site-brand-period { color: var(--fw-orange); }
-.site-nav .site-brand { font-size: clamp(.94rem, 2.6vw, 1.28rem); }
-.site-nav .site-brand[data-brand-style="mark"] {
+.site-nav--home .site-brand {
     --brand-mark-size: clamp(3.5rem, 6vw, 4.75rem);
     filter: drop-shadow(0 3px 5px rgb(105 63 22 / .16));
 }
@@ -303,8 +309,9 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     border-radius: .7rem;
     padding: .4rem .7rem;
     color: var(--ui-title);
-    font-size: .9375rem;
-    font-weight: 700;
+    font-size: 1.0625rem;
+    font-family: "Be Vietnam Pro", "Source Sans Pro", sans-serif;
+    font-weight: 600;
 }
 .site-nav .site-nav-link:hover,
 .site-nav .site-nav-link[aria-current],
@@ -316,8 +323,12 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     position: relative;
     min-height: 2.875rem;
     padding: .5rem .875rem;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
 }
+.site-nav .site-primary-links .site-nav-link {
+    font-size: 1.25rem;
+}
+
 .site-nav--home .site-nav-link::after {
     position: absolute;
     inset-inline: .875rem;
@@ -449,6 +460,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     .auth-heading { margin-bottom: 1.25rem; color: var(--ui-title); font-size: 1.75rem; font-weight: 900; line-height: 1.2; }
     .auth-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.35rem; }
     .chart-area { position: relative; min-width: 0; height: 16rem; }
+    .chart-area canvas { max-width: 100%; }
     .notification-item { border-inline-start: 3px solid transparent; }
     .notification-item-unread { border-inline-start-color: var(--ui-action); background: var(--ui-soft); border-radius: .75rem; }
     .form-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
@@ -486,8 +498,7 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
 .page-main .table-wrap:focus-visible { outline-offset: 3px; }
 
 @media (max-width: 390px) {
-    .site-nav .site-brand { --brand-mark-size: 2.1rem; font-size: .875rem; gap: .3rem; }
-    .site-nav .site-brand-name { line-height: 1.05; overflow-wrap: anywhere; }
+    .site-nav .site-brand { --brand-mark-size: 2.1rem; }
     .site-nav .nav-tools { gap: .2rem; }
     .site-nav .nav-icon { width: 1.9rem; height: 2.25rem; border-radius: .65rem; }
     .hero-stage > div:has(> .hero-control) { padding: .35rem; }

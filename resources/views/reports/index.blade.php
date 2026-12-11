@@ -23,15 +23,15 @@
     </dl>
 
     <div class="mt-6 grid gap-5 lg:grid-cols-3">
-        <section class="card">
+        <section class="card min-w-0">
             <h2 class="panel-title mb-3" id="report-calorie">{{ __('Calo so với hạn mức') }}</h2>
             <div class="chart-area"><canvas id="calorieChart" role="img" aria-labelledby="report-calorie"></canvas></div>
         </section>
-        <section class="card">
+        <section class="card min-w-0">
             <h2 class="panel-title mb-3" id="report-macro">{{ __('Tỉ lệ Protein – Fat – Carb') }}</h2>
             <div class="chart-area"><canvas id="macroChart" role="img" aria-labelledby="report-macro"></canvas></div>
         </section>
-        <section class="card">
+        <section class="card min-w-0">
             <h2 class="panel-title mb-3" id="report-weight">{{ __('Biểu đồ cân nặng') }}</h2>
             <div class="chart-area"><canvas id="weightChart" role="img" aria-labelledby="report-weight"></canvas></div>
         </section>

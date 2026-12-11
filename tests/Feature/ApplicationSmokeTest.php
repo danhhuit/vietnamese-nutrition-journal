@@ -130,7 +130,7 @@ final class ApplicationSmokeTest extends TestCase
         $this->from(route('profile.edit'))->post(route('locale.update'), ['locale' => 'en'])
             ->assertRedirect(route('profile.edit'));
         $this->get(route('profile.edit'))->assertOk()
-            ->assertSee('Profile Information')->assertSee('Update Password')->assertSee('Nutrition tools');
+            ->assertSee('Profile Information')->assertSee('Update Password')->assertSee('Health profile')->assertSee('Settings');
         $this->get(route('health-profile.edit'))->assertOk()
             ->assertSee('Health profile & goals')->assertSee('Date of birth')
             ->assertSee('Allow notifications')->assertSee('Recalculate BMI/BMR/TDEE and save')
@@ -143,7 +143,7 @@ final class ApplicationSmokeTest extends TestCase
 
         $this->actingAs($user)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Vietnamese dishes')
+            ->assertSee('Dishes')
             ->assertSee('Today&#039;s nutrition overview', false);
     }
 }
