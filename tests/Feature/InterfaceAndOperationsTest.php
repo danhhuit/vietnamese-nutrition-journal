@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Dish;
+use App\Models\PermissionGroup;
 use App\Models\Restaurant;
 use App\Models\Setting;
 use App\Models\User;
@@ -14,6 +15,27 @@ use Tests\TestCase;
 final class InterfaceAndOperationsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_create_a_catalog_permission_group(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $groups = route('admin.permission-groups.index');
+
+        $this->actingAs($admin)->get($groups)->assertOk()
+            ->assertSee('value="manage_catalog"', false)->assertSee('Quản lý danh mục');
+        $this->from($groups)->post(route('admin.permission-groups.store'), [
+            'name' => 'Biên tập danh mục', 'permissions' => ['manage_catalog'],
+        ])->assertRedirect($groups)->assertSessionHasNoErrors();
+
+        $group = PermissionGroup::where('name', 'Biên tập danh mục')->firstOrFail();
+        self::assertSame(['manage_catalog'], $group->permissions);
+        $editor = User::factory()->create(['permission_group_id' => $group->id]);
+        $this->actingAs($editor)->get(route('admin.dishes.index'))->assertOk();
+        $this->get(route('admin.users.index'))->assertForbidden();
+        $this->post(route('admin.permission-groups.store'), [
+            'name' => 'Nhóm khác', 'permissions' => ['manage_users'],
+        ])->assertForbidden();
+    }
 
     public function test_catalogs_show_result_counts_and_support_sorting(): void
     {
