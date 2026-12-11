@@ -10,7 +10,7 @@ final class EnsurePublicNutritionAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user()?->isAdmin() || $request->user()?->permission_group_id !== null, 403);
+        abort_if($request->user()?->isAdmin(), 403);
 
         return $next($request);
     }

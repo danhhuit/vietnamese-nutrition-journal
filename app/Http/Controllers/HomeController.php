@@ -23,7 +23,7 @@ final class HomeController extends Controller
 {
     public function index(Request $request, NutritionSummary $summary, RecommendationService $recommendations, CatalogDiscovery $catalog): View|RedirectResponse
     {
-        if ($request->user()?->isAdmin() || $request->user()?->permission_group_id !== null) {
+        if ($request->user()?->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
         if (! $request->user()) {

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PermissionGroup;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +12,13 @@ final class UserController extends Controller
 {
     public function index(Request $request): View
     {
-        return view('admin.users', ['users' => User::with(['permissionGroup', 'healthProfile'])->when($request->filled('q'), fn ($q) => $q->where(fn ($x) => $x->where('name', 'like', '%'.$request->string('q').'%')->orWhere('email', 'like', '%'.$request->string('q').'%')))->latest()->paginate(20), 'groups' => PermissionGroup::orderBy('name')->get()]);
+        $term = $request->string('q')->trim()->toString();
+        $users = User::with('healthProfile')
+            ->when($term !== '', fn ($query) => $query->where(fn ($matches) => $matches
+                ->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%')))
+            ->latest()->paginate(20)->appends(['q' => $term]);
+
+        return view('admin.users', compact('users'));
     }
 
     public function toggleStatus(Request $request, User $user): RedirectResponse
@@ -22,16 +27,6 @@ final class UserController extends Controller
         $user->forceFill(['status' => $user->status === 'active' ? 'locked' : 'active'])->save();
 
         return back()->with('status', __('Đã cập nhật trạng thái người dùng.'));
-    }
-
-    public function updateGroup(Request $request, User $user): RedirectResponse
-    {
-        abort_unless($request->user()->isAdmin(), 403);
-        abort_if($request->user()->is($user), 422);
-        $data = $request->validate(['permission_group_id' => ['nullable', 'exists:permission_groups,id']]);
-        $user->forceFill(['permission_group_id' => $data['permission_group_id'] ?? null])->save();
-
-        return back()->with('status', __('Đã cập nhật nhóm quyền.'));
     }
 
     public function updatePassword(Request $request, User $user): RedirectResponse

@@ -40,7 +40,7 @@ final class ApplicationSmokeTest extends TestCase
             route('admin.dashboard'), route('admin.foods.index'), route('admin.foods.create'),
             route('admin.dishes.index'), route('admin.dishes.create'), route('admin.restaurants.index'),
             route('admin.restaurants.create'), route('admin.taxonomies.index'), route('admin.users.index'),
-            route('admin.settings.index'), route('admin.permission-groups.index'),
+            route('admin.settings.index'), route('admin.system.index'), route('admin.activity.index'),
         ] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }

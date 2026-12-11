@@ -12,6 +12,7 @@ final class DatabaseBackupService
 {
     /** @var list<string> */
     private const TABLES = [
+        // Retain legacy group data so existing backups can still be restored.
         'permission_groups', 'users', 'allergy_tags', 'food_groups', 'serving_units', 'foods', 'dishes',
         'restaurants', 'settings', 'health_profiles', 'allergy_tag_health_profile', 'allergy_tag_dish',
         'dish_food', 'dish_restaurant', 'daily_logs', 'food_log_entries', 'water_logs', 'weight_entries',

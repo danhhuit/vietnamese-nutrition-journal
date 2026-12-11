@@ -12,7 +12,7 @@
             @include('profile.partials.update-password-form')
         </div>
 
-        @unless(auth()->user()->isAdmin() || auth()->user()->permission_group_id !== null)
+        @unless(auth()->user()->isAdmin())
             <div class="card p-5 sm:p-7">
                 @include('profile.partials.delete-user-form')
             </div>

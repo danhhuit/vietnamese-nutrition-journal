@@ -58,7 +58,7 @@ class NewPasswordController extends Controller
         $account = User::where('email', $request->email)->first();
 
         return $status == Password::PASSWORD_RESET
-                    ? redirect()->route($account?->isAdmin() || $account?->permission_group_id !== null ? 'login.admin' : 'login')->with('status', __($status))
+                    ? redirect()->route($account?->isAdmin() ? 'login.admin' : 'login')->with('status', __($status))
                     : back()->withInput($request->only('email'))
                         ->withErrors(['email' => __($status)]);
     }

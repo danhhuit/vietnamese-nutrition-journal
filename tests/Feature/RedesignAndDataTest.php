@@ -5,10 +5,10 @@ namespace Tests\Feature;
 use App\Models\ActivityLog;
 use App\Models\Dish;
 use App\Models\Food;
-use App\Models\PermissionGroup;
 use App\Models\Restaurant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class RedesignAndDataTest extends TestCase
@@ -46,16 +46,29 @@ final class RedesignAndDataTest extends TestCase
             ->assertSee('Ảnh minh họa');
     }
 
-    public function test_permission_group_limits_admin_routes_and_requests_are_audited(): void
+    public function test_legacy_group_membership_grants_no_admin_access_and_admin_requests_are_audited(): void
     {
-        $group = PermissionGroup::create(['name' => 'Kiểm toán', 'permissions' => ['view_activity']]);
+        $groupId = DB::table('permission_groups')->insertGetId([
+            'name' => 'Nhóm cũ',
+            'permissions' => json_encode(['manage_users', 'manage_system', 'manage_catalog', 'view_activity']),
+        ]);
         $user = User::factory()->create();
-        $user->forceFill(['permission_group_id' => $group->id])->save();
+        $user->forceFill(['permission_group_id' => $groupId])->save();
 
-        $this->actingAs($user)->get(route('admin.activity.index'))->assertOk();
-        $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
-        $this->actingAs($user)->get(route('admin.settings.index'))->assertForbidden();
-        self::assertTrue(ActivityLog::where('user_id', $user->id)->where('route_name', 'admin.activity.index')->exists());
+        $this->post(route('login.admin.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertOk();
+        foreach (['admin.dashboard', 'admin.users.index', 'admin.activity.index', 'admin.dishes.index', 'admin.settings.index'] as $route) {
+            $this->get(route($route))->assertForbidden();
+        }
+        $admin = User::factory()->admin()->create();
+        $this->patch(route('admin.users.toggle-status', $admin))->assertForbidden();
+        $this->actingAs($admin)->get(route('admin.activity.index'))->assertOk();
+        self::assertTrue(ActivityLog::where('user_id', $admin->id)->where('route_name', 'admin.activity.index')->exists());
     }
 
     public function test_guest_can_switch_language(): void
