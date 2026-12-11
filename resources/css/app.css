@@ -317,6 +317,10 @@ body:has(.admin-drawer[open]) { overflow: hidden; }
     padding: .5rem .875rem;
     font-size: 1.125rem;
 }
+.site-nav .site-primary-links .site-nav-link {
+    font-size: clamp(1.25rem, 1.72vw, 1.375rem);
+}
+
 .site-nav--home .site-nav-link::after {
     position: absolute;
     inset-inline: .875rem;

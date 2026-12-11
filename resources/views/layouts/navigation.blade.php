@@ -28,7 +28,7 @@
         <x-site-brand :href="$adminPortal ? route('admin.dashboard') : route('home')" icon-only />
 
         @unless($adminPortal)
-            <div class="hidden items-center gap-1 whitespace-nowrap lg:flex lg:flex-1 lg:justify-center">
+            <div class="site-primary-links hidden items-center gap-1 whitespace-nowrap lg:flex lg:flex-1 lg:justify-center">
                 @foreach($links as [$url, $label, $section, $page])
                     <a class="site-nav-link" href="{{ $url }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($page) ? 'page' : 'location' }}" @endif>{{ $label }}</a>
                 @endforeach
