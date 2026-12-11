@@ -2,7 +2,7 @@
     $adminPortal = auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null;
     $links = [
         [route('foods.index'), __('Thực phẩm'), 'foods.*', 'foods.index'],
-        [route('dishes.index'), __('Món Việt'), 'dishes.*', 'dishes.index'],
+        [route('dishes.index'), __('Món ăn'), 'dishes.*', 'dishes.index'],
         [route('restaurants.index'), __('Quán ăn'), 'restaurants.*', 'restaurants.index'],
         [route('calculator'), __('Công cụ'), 'calculator', 'calculator'],
     ];

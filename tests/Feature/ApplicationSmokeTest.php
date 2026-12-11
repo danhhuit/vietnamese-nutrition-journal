@@ -143,7 +143,7 @@ final class ApplicationSmokeTest extends TestCase
 
         $this->actingAs($user)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Vietnamese dishes')
+            ->assertSee('Dishes')
             ->assertSee('Today&#039;s nutrition overview', false);
     }
 }
