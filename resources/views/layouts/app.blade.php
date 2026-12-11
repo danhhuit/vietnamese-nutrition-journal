@@ -12,10 +12,10 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body data-sync-user="{{ auth()->id() }}" data-sync-event="{{ session('nutrition_sync') }}" data-reminders='@json(auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null ? [] : (auth()->user()?->healthProfile?->reminders ?? []))' class="font-sans antialiased text-slate-900 dark:text-slate-100">
+    <body data-sync-user="{{ auth()->id() }}" data-sync-event="{{ session('nutrition_sync') }}" data-reminders='@json(auth()->user()?->isAdmin() ? [] : (auth()->user()?->healthProfile?->reminders ?? []))' class="font-sans antialiased text-slate-900 dark:text-slate-100">
         <div x-data class="app-shell flex min-h-screen flex-col">
             @include('layouts.navigation')
-            @if(auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null)
+            @if(auth()->user()?->isAdmin())
                 <x-admin.navigation />
             @endif
 

@@ -1,5 +1,5 @@
 @php
-    $adminPortal = auth()->user()?->isAdmin() || auth()->user()?->permission_group_id !== null;
+    $adminPortal = auth()->user()?->isAdmin();
     $links = [
         [route('foods.index'), __('Thực phẩm'), 'foods.*', 'foods.index'],
         [route('dishes.index'), __('Món ăn'), 'dishes.*', 'dishes.index'],

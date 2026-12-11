@@ -42,7 +42,7 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        abort_if($request->user()->isAdmin() || $request->user()->permission_group_id !== null, 403);
+        abort_if($request->user()->isAdmin(), 403);
 
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],

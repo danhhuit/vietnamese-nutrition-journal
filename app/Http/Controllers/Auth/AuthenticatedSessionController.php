@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        $adminAccount = $request->user()->isAdmin() || $request->user()->permission_group_id !== null;
+        $adminAccount = $request->user()->isAdmin();
         if ($adminAccount !== $request->routeIs('login.admin.store')) {
             Auth::logout();
             throw ValidationException::withMessages(['email' => __('Vui lòng dùng trang đăng nhập phù hợp với vai trò tài khoản.')]);
