@@ -14,7 +14,26 @@ final class RestaurantController extends Controller
 {
     public function index(Request $request): View
     {
-        return view('admin.restaurants.index', ['restaurants' => Restaurant::withCount('dishes')->search($request->string('q'))->orderBy('name')->paginate(20)]);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'area' => ['nullable', 'string', 'max:100'],
+            'price_level' => ['nullable', 'in:budget,medium,premium'],
+            'menu' => ['nullable', 'in:yes,no'],
+        ]);
+
+        $restaurants = Restaurant::withCount('dishes')
+            ->search($filters['q'] ?? null)
+            ->when(filled($filters['area'] ?? null), fn ($query) => $query->where('area', $filters['area']))
+            ->when(filled($filters['price_level'] ?? null), fn ($query) => $query->where('price_level', $filters['price_level']))
+            ->when(($filters['menu'] ?? null) === 'yes', fn ($query) => $query->has('dishes'))
+            ->when(($filters['menu'] ?? null) === 'no', fn ($query) => $query->doesntHave('dishes'))
+            ->orderBy('name')->paginate(20)->withQueryString();
+
+        return view('admin.restaurants.index', [
+            'restaurants' => $restaurants,
+            'areas' => Restaurant::query()->distinct()->orderBy('area')->pluck('area'),
+            'filters' => $filters,
+        ]);
     }
 
     public function create(): View

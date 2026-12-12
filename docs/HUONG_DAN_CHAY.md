@@ -55,6 +55,8 @@ npm run build
 
 Sau khi cài mới, tài khoản demo: `user@dinhduong.test` / `User@123` ở `/login` và `admin@dinhduong.test` / `Admin@123` ở `/login/admin`. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
 
+Để có biểu đồ và danh sách phong phú khi demo, bản cài mới nạp thêm 16 tài khoản `Demo ...`, nhật ký tối đa 28 ngày, yêu thích và truy vấn mô phỏng. Trên database cục bộ đã có dữ liệu danh mục, chạy riêng `php artisan db:seed --class=DemoEngagementSeeder` sau `php artisan migrate`; lệnh này không xóa bản ghi cũ và không chạy ở môi trường `production`. Tài khoản `user@dinhduong.test` có nhật ký lịch sử để xem báo cáo. Các truy vấn/sự kiện mô phỏng được đánh dấu `[DEMO]`/`demo`.
+
 ## 3. Cập nhật mã khi đã có database
 
 Sao lưu database trước khi cập nhật. Trong ứng dụng, Admin có thể vào **Hệ thống → Bảo trì và sao lưu** để tải bản sao JSON; cũng có thể dùng công cụ sao lưu MySQL của Laragon. Kiểm tra `git status` để giữ các thay đổi cục bộ:
@@ -70,7 +72,7 @@ php artisan migrate
 npm run build
 ```
 
-`git pull --ff-only` dừng nếu nhánh cục bộ phân kỳ; hãy xử lý commit cục bộ trước khi kéo tiếp. Không chạy `key:generate` hoặc sao chép lại `.env.example` trên máy đã dùng vì thay `APP_KEY` có thể khiến dữ liệu phiên/mã hóa cũ không đọc được. Không chạy `nutrition:install` hay Seeder trên database đang có dữ liệu.
+`git pull --ff-only` dừng nếu nhánh cục bộ phân kỳ; hãy xử lý commit cục bộ trước khi kéo tiếp. Không chạy `key:generate` hoặc sao chép lại `.env.example` trên máy đã dùng vì thay `APP_KEY` có thể khiến dữ liệu phiên/mã hóa cũ không đọc được. Không chạy `nutrition:install` hoặc `DatabaseSeeder` trên database đang có dữ liệu; chỉ `DemoEngagementSeeder` được thiết kế để nạp bổ sung và chạy lại tại môi trường demo.
 
 ## 4. Chạy ứng dụng và tác vụ nền
 

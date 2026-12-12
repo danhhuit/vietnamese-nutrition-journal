@@ -1,7 +1,15 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="text-2xl font-bold">Quản lý người dùng</h1></x-slot>
 
-    <form class="card mb-5"><label class="label" for="user-search">Tìm người dùng</label><div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:max-w-lg"><input id="user-search" name="q" class="input" value="{{ request('q') }}" placeholder="Tên hoặc email"><button class="btn">Tìm</button></div></form>
+    <form method="GET" action="{{ route('admin.users.index') }}" class="card mb-5">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div><label class="label" for="user-search">Tên hoặc email</label><input id="user-search" name="q" class="input" maxlength="100" value="{{ $filters['q'] ?? '' }}" placeholder="Tìm người dùng"></div>
+            <div><label class="label" for="user-role">Vai trò</label><select id="user-role" name="role" class="input"><option value="">Tất cả vai trò</option><option value="user" @selected(($filters['role'] ?? '') === 'user')>Người dùng</option><option value="admin" @selected(($filters['role'] ?? '') === 'admin')>Quản trị viên</option></select></div>
+            <div><label class="label" for="user-status">Trạng thái</label><select id="user-status" name="status" class="input"><option value="">Tất cả trạng thái</option><option value="active" @selected(($filters['status'] ?? '') === 'active')>Đang hoạt động</option><option value="locked" @selected(($filters['status'] ?? '') === 'locked')>Đã khóa</option></select></div>
+            <div><label class="label" for="user-profile">Hồ sơ sức khỏe</label><select id="user-profile" name="profile" class="input"><option value="">Tất cả</option><option value="yes" @selected(($filters['profile'] ?? '') === 'yes')>Đã thiết lập</option><option value="no" @selected(($filters['profile'] ?? '') === 'no')>Chưa thiết lập</option></select></div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3"><button class="btn">Lọc</button><a class="btn-secondary" href="{{ route('admin.users.index') }}">Xóa lọc</a><span class="text-sm text-zinc-600 dark:text-zinc-300">{{ number_format($users->total()) }} kết quả</span></div>
+    </form>
     <div class="space-y-4">
         @foreach($users as $user)
             <article data-user-card x-data="{ expanded: false }" class="card p-0 overflow-hidden">

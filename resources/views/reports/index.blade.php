@@ -15,6 +15,10 @@
         <a class="btn-secondary" download href="{{ route('reports.pdf',['start'=>$start->format('Y-m-d'),'end'=>$end->format('Y-m-d')]) }}">{{ __('Xuất PDF') }}</a>
     </form>
 
+    @if($demoEntries > 0)
+        <p class="card mb-5 border border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">{{ __('Báo cáo này có :count lần ghi món mô phỏng; chỉ dùng để trình diễn.', ['count' => number_format($demoEntries)]) }}</p>
+    @endif
+
     <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="card metric-card"><dt class="metric-label">{{ __('Số ngày đạt mục tiêu') }}</dt><dd class="metric-value">{{ $daysOnTarget }}</dd></div>
         <div class="card metric-card"><dt class="metric-label">{{ __('Calo trung bình') }}</dt><dd class="metric-value">{{ round($daily->avg('calories') ?: 0) }} <span class="text-base">Kcal</span></dd></div>

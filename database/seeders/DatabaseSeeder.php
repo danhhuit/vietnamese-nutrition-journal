@@ -297,6 +297,7 @@ final class DatabaseSeeder extends Seeder
             }
             $user->waterLogs()->create(['logged_on' => today(), 'amount_ml' => 500]);
             $user->weightEntries()->create(['recorded_on' => today(), 'weight_kg' => 68]);
+            $this->call(DemoEngagementSeeder::class);
         });
     }
 }

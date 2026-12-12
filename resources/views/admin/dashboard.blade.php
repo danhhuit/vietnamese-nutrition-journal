@@ -21,6 +21,12 @@
         ];
     @endphp
 
+    @if($stats['demo_users'] > 0)
+        <p class="card mb-5 border border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+            {{ __('Dữ liệu mô phỏng đang được hiển thị trong thống kê: :users tài khoản, :entries lần ghi món và :searches lượt tra cứu.', ['users' => number_format($stats['demo_users']), 'entries' => number_format($stats['demo_entries']), 'searches' => number_format($stats['demo_searches'])]) }}
+        </p>
+    @endif
+
     <div class="grid gap-5 lg:grid-cols-3">
         @foreach($charts as $title => $metrics)
             @php($maximum = max(1, ...array_values(array_intersect_key($stats, $metrics))))

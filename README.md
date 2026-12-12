@@ -11,7 +11,7 @@
 | Nhật ký | Ghi món theo bốn bữa, lượng nước và cân nặng; theo dõi tiến độ và cảnh báo dinh dưỡng, dị ứng. |
 | Báo cáo | Xem biểu đồ, thống kê theo khoảng ngày và tải báo cáo PDF. Mỗi lần xuất PDF giới hạn tối đa 90 ngày. |
 | Quán quanh tôi | Tìm địa điểm sau khi cấp quyền vị trí; kết quả lấy từ Geoapify Places hoặc Google Places nếu được cấu hình. |
-| Quản trị | Quản lý thực phẩm, món, quán, danh mục, người dùng, cấu hình, nhật ký thao tác, chế độ bảo trì và bản sao lưu. |
+| Quản trị | Quản lý thực phẩm, món, quán, danh mục, người dùng, cấu hình, nhật ký thao tác, chế độ bảo trì và bản sao lưu. Danh sách tài khoản, quán và thao tác có bộ lọc riêng. |
 
 Giao diện hỗ trợ tiếng Việt và tiếng Anh, chế độ sáng/tối và thông báo trong ứng dụng. Tên món và tên riêng trong dữ liệu vẫn giữ nguyên ngôn ngữ gốc.
 
@@ -87,6 +87,20 @@ Seeder tạo hai tài khoản **chỉ dành cho môi trường demo**:
 | Quản trị viên | `admin@dinhduong.test` | `Admin@123` |
 
 Đổi mật khẩu hoặc xóa tài khoản mẫu trước khi cho người khác truy cập.
+
+### Dữ liệu trình diễn
+
+Khi cài mới, `DatabaseSeeder` nạp thêm **16 tài khoản mô phỏng** có tên `Demo ...` và email `demo-XX@example.test`. Mỗi tài khoản có nhật ký tối đa 28 ngày với bốn bữa/ngày, nước uống, cân nặng định kỳ và các mục yêu thích. Tài khoản `user@dinhduong.test` cũng có dữ liệu những ngày trước để xem biểu đồ và xuất báo cáo ngay sau khi đăng nhập. Mật khẩu của 16 tài khoản mô phỏng được tạo ngẫu nhiên, không công bố để đăng nhập.
+
+Lượt tra cứu mô phỏng có tiền tố `[DEMO]`; sự kiện trong nhật ký thao tác có loại `demo` và nhãn **mô phỏng**. Món trong nhật ký dùng `source=demo`; trang nhật ký, báo cáo và dashboard Admin hiển thị thông báo khi số liệu có dữ liệu này. Đây là dữ liệu tạo bằng mã để thử giao diện và báo cáo, **không phải hoạt động người dùng hoặc số liệu sức khỏe có thật**.
+
+Với database cục bộ đã có danh mục thực phẩm, món và quán, có thể bổ sung riêng dữ liệu trình diễn mà không xóa bản ghi cũ:
+
+```powershell
+php artisan db:seed --class=DemoEngagementSeeder
+```
+
+Seeder không chạy trong `APP_ENV=production`. Chạy lại trong cùng ngày không nhân đôi các bản ghi demo; những ngày sau, seeder bổ sung ngày mới để duy trì khoảng dữ liệu gần đây. Không dùng lệnh này trên môi trường chứa dữ liệu thật.
 
 ## Cấu hình tùy chọn
 

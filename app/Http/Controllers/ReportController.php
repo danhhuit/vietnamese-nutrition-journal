@@ -35,6 +35,7 @@ final class ReportController extends Controller
         $end = $request->date('end') ?? $start->copy()->endOfWeek();
         $logs = $request->user()->dailyLogs()->with('entries.dish', 'entries.restaurant')->whereBetween('logged_on', [$start, $end])->orderBy('logged_on')->get();
         $daily = $logs->map(fn (DailyLog $log) => ['date' => $log->logged_on->format('d/m'), 'calories' => round((float) $log->entries->sum('calories')), 'protein' => round((float) $log->entries->sum('protein_g'), 1), 'fat' => round((float) $log->entries->sum('fat_g'), 1), 'carb' => round((float) $log->entries->sum('carb_g'), 1)]);
+        $demoEntries = $logs->sum(fn (DailyLog $log) => $log->entries->where('source', 'demo')->count());
         $target = (float) ($request->user()->healthProfile?->daily_calorie_target ?: 2000);
         $daysOnTarget = $daily->filter(fn (array $day): bool => $day['calories'] >= $target * .9 && $day['calories'] <= $target * 1.1)->count();
         $topDishes = FoodLogEntry::query()
@@ -64,6 +65,6 @@ final class ReportController extends Controller
         ];
         $weights = $request->user()->weightEntries()->whereBetween('recorded_on', [$start, $end])->orderBy('recorded_on')->get();
 
-        return compact('start', 'end', 'daily', 'target', 'daysOnTarget', 'topDishes', 'topRestaurants', 'macroTotals', 'weights');
+        return compact('start', 'end', 'daily', 'target', 'daysOnTarget', 'topDishes', 'topRestaurants', 'macroTotals', 'weights', 'demoEntries');
     }
 }

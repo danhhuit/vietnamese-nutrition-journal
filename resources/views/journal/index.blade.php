@@ -8,7 +8,7 @@
 <div data-nutrition-warnings>@foreach($warnings as $warning)<p class="mt-3 rounded-xl bg-amber-100 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-100">{{ $warning['message'] }}</p>@endforeach</div>
 </section>
 <div class="mt-8 grid items-start gap-6 lg:grid-cols-3"><section class="space-y-5 lg:col-span-2" data-sync-region="journal-meals">@foreach(['breakfast'=>'Bữa sáng','lunch'=>'Bữa trưa','dinner'=>'Bữa tối','snack'=>'Bữa phụ'] as $key=>$label)<div class="card" data-meal-list="{{ $key }}"><h2 class="panel-title mb-3">{{ __($label) }}</h2>@forelse($log->entries->where('meal_type',$key) as $entry)<div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 py-3 dark:border-zinc-700">
-    <div><strong>{{ __($entry->item_name) }}</strong><p class="text-muted text-sm">{{ $entry->calories }} Kcal · {{ $entry->serving_grams }}g × {{ $entry->quantity }}</p></div>
+    <div><strong>{{ __($entry->item_name) }}</strong> @if($entry->source === 'demo')<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ __('Dữ liệu demo') }}</span>@endif<p class="text-muted text-sm">{{ $entry->calories }} Kcal · {{ $entry->serving_grams }}g × {{ $entry->quantity }}</p></div>
     <div class="flex flex-wrap items-center gap-2">
         <form method="POST" action="{{ route('journal.update', $entry) }}" data-nutrition-ajax class="flex items-center gap-2">
             @csrf

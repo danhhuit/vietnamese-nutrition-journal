@@ -535,5 +535,8 @@
     "Đã cho phép thông báo": "Notifications enabled",
     "Thông báo chưa được cho phép": "Notifications are not enabled",
     "Cài đặt": "Settings",
-    "navigation.health_profile": "Health profile"
+    "navigation.health_profile": "Health profile",
+    "Dữ liệu demo": "Demo data",
+    "Báo cáo này có :count lần ghi món mô phỏng; chỉ dùng để trình diễn.": "This report includes :count simulated meal entries and is for demonstration only.",
+    "Dữ liệu mô phỏng đang được hiển thị trong thống kê: :users tài khoản, :entries lần ghi món và :searches lượt tra cứu.": "Statistics include simulated data: :users accounts, :entries meal entries and :searches searches."
 }
