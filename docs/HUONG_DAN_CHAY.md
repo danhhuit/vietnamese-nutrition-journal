@@ -55,7 +55,7 @@ npm run build
 
 Sau khi cài mới, tài khoản demo: `user@dinhduong.test` / `User@123` ở `/login` và `admin@dinhduong.test` / `Admin@123` ở `/login/admin`. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
 
-Để có biểu đồ và danh sách phong phú khi demo, bản cài mới nạp thêm 16 tài khoản `Demo ...`, nhật ký tối đa 28 ngày, yêu thích và truy vấn mô phỏng. Trên database cục bộ đã có dữ liệu danh mục, chạy riêng `php artisan db:seed --class=DemoEngagementSeeder` sau `php artisan migrate`; lệnh này không xóa bản ghi cũ và không chạy ở môi trường `production`. Tài khoản `user@dinhduong.test` có nhật ký lịch sử để xem báo cáo. Các truy vấn/sự kiện mô phỏng được đánh dấu `[DEMO]`/`demo`.
+Để có biểu đồ và danh sách phong phú khi demo, bản cài mới nạp thêm 16 tài khoản tên Việt hư cấu với email dạng `ten.ho@example.test`, nhật ký tối đa 28 ngày, yêu thích và truy vấn mô phỏng. Danh sách từng email và mật khẩu nằm trong `README.md`. Trên database cục bộ đã có dữ liệu danh mục, chạy riêng `php artisan db:seed --class=DemoEngagementSeeder` sau `php artisan migrate`; lệnh này đổi các tài khoản cũ `demo-XX@example.test` tại chỗ, không xóa lịch sử và không chạy ở môi trường `production`. Tài khoản `user@dinhduong.test` có nhật ký lịch sử để xem báo cáo. Các truy vấn/sự kiện mô phỏng được đánh dấu `[DEMO]`/`demo`.
 
 ## 3. Cập nhật mã khi đã có database
 

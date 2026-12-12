@@ -32,7 +32,7 @@ final class DashboardController extends Controller
             'searches' => SearchLog::count(),
             'logs_today' => DailyLog::whereDate('logged_on', today())->count(),
             'logs_week' => DailyLog::whereBetween('logged_on', [now()->startOfWeek(), now()->endOfWeek()])->count(),
-            'demo_users' => User::where('email', 'like', 'demo-%@example.test')->count(),
+            'demo_users' => User::where('email', 'like', '%@example.test')->count(),
             'demo_entries' => FoodLogEntry::where('source', 'demo')->count(),
             'demo_searches' => SearchLog::where('query', 'like', '[DEMO]%')->count(),
         ]);

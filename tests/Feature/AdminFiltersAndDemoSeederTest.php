@@ -15,6 +15,7 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoEngagementSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 final class AdminFiltersAndDemoSeederTest extends TestCase
@@ -78,9 +79,15 @@ final class AdminFiltersAndDemoSeederTest extends TestCase
 
     public function test_demo_seeder_adds_labeled_interactions_and_can_run_twice(): void
     {
+        $legacy = User::factory()->create(['name' => 'Demo 01 · dữ liệu mô phỏng', 'email' => 'demo-01@example.test']);
         $this->seed(DatabaseSeeder::class);
 
-        self::assertGreaterThanOrEqual(12, User::where('email', 'like', 'demo-%@example.test')->count());
+        self::assertSame(16, User::where('email', 'like', '%@example.test')->count());
+        $lan = User::where('email', 'lan.nguyen@example.test')->firstOrFail();
+        self::assertSame($legacy->id, $lan->id);
+        self::assertSame('Nguyễn Thị Lan', $lan->name);
+        self::assertTrue(Hash::check('NhatKy01@2026!', $lan->password));
+        self::assertFalse(User::where('email', 'demo-01@example.test')->exists());
         self::assertGreaterThanOrEqual(200, DailyLog::count());
         self::assertGreaterThanOrEqual(600, FoodLogEntry::where('source', 'demo')->count());
         self::assertGreaterThanOrEqual(30, Favorite::count());
@@ -100,7 +107,9 @@ final class AdminFiltersAndDemoSeederTest extends TestCase
             ->assertOk()->assertSee('Dữ liệu mô phỏng đang được hiển thị');
 
         $before = [User::count(), DailyLog::count(), FoodLogEntry::count(), Favorite::count(), SearchLog::count(), ActivityLog::count()];
+        $lan->update(['password' => 'ChangedDemoPassword123!']);
         $this->seed(DemoEngagementSeeder::class);
         self::assertSame($before, [User::count(), DailyLog::count(), FoodLogEntry::count(), Favorite::count(), SearchLog::count(), ActivityLog::count()]);
+        self::assertTrue(Hash::check('ChangedDemoPassword123!', $lan->fresh()->password));
     }
 }

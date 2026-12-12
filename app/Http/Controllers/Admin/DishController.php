@@ -14,7 +14,29 @@ final class DishController extends Controller
 {
     public function index(Request $request): View
     {
-        return view('admin.dishes.index', ['dishes' => Dish::withCount(['ingredients', 'restaurants'])->search($request->string('q'))->orderBy('name')->paginate(20)]);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'feature' => ['nullable', 'in:vegetarian,low_calorie,low_sodium,high_protein'],
+            'restaurant' => ['nullable', 'in:yes,no'],
+            'min_calories' => ['nullable', 'numeric', 'min:0'],
+            'max_calories' => ['nullable', 'numeric', 'min:0', ...($request->filled('min_calories') ? ['gte:min_calories'] : [])],
+        ]);
+        $features = [
+            'vegetarian' => 'is_vegetarian',
+            'low_calorie' => 'is_low_calorie',
+            'low_sodium' => 'is_low_sodium',
+            'high_protein' => 'is_high_protein',
+        ];
+
+        $dishes = Dish::withCount(['ingredients', 'restaurants'])->search($filters['q'] ?? null)
+            ->when(filled($filters['feature'] ?? null), fn ($query) => $query->where($features[$filters['feature']], true))
+            ->when(($filters['restaurant'] ?? null) === 'yes', fn ($query) => $query->has('restaurants'))
+            ->when(($filters['restaurant'] ?? null) === 'no', fn ($query) => $query->doesntHave('restaurants'))
+            ->when(isset($filters['min_calories']), fn ($query) => $query->where('calories', '>=', $filters['min_calories']))
+            ->when(isset($filters['max_calories']), fn ($query) => $query->where('calories', '<=', $filters['max_calories']))
+            ->orderBy('name')->paginate(20)->withQueryString();
+
+        return view('admin.dishes.index', compact('dishes', 'filters'));
     }
 
     public function create(): View

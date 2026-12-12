@@ -13,7 +13,26 @@ final class FoodController extends Controller
 {
     public function index(Request $request): View
     {
-        return view('admin.foods.index', ['foods' => Food::with('foodGroup')->search($request->string('q'))->orderBy('name')->paginate(20)]);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'food_group_id' => ['nullable', 'integer', 'exists:food_groups,id'],
+            'origin' => ['nullable', 'in:animal,plant,mixed'],
+            'min_calories' => ['nullable', 'numeric', 'min:0'],
+            'max_calories' => ['nullable', 'numeric', 'min:0', ...($request->filled('min_calories') ? ['gte:min_calories'] : [])],
+        ]);
+
+        $foods = Food::with('foodGroup')->search($filters['q'] ?? null)
+            ->when(isset($filters['food_group_id']), fn ($query) => $query->where('food_group_id', $filters['food_group_id']))
+            ->when(filled($filters['origin'] ?? null), fn ($query) => $query->where('origin', $filters['origin']))
+            ->when(isset($filters['min_calories']), fn ($query) => $query->where('calories', '>=', $filters['min_calories']))
+            ->when(isset($filters['max_calories']), fn ($query) => $query->where('calories', '<=', $filters['max_calories']))
+            ->orderBy('name')->paginate(20)->withQueryString();
+
+        return view('admin.foods.index', [
+            'foods' => $foods,
+            'groups' => FoodGroup::orderBy('name_vi')->get(),
+            'filters' => $filters,
+        ]);
     }
 
     public function create(): View

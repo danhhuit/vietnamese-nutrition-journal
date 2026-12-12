@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -19,6 +18,25 @@ use LogicException;
  */
 final class DemoEngagementSeeder extends Seeder
 {
+    private const ACCOUNTS = [
+        1 => ['Nguyễn Thị Lan', 'lan.nguyen@example.test', 'NhatKy01@2026!'],
+        2 => ['Trần Văn Minh', 'minh.tran@example.test', 'NhatKy02@2026!'],
+        3 => ['Lê Hoàng Anh', 'anh.le@example.test', 'NhatKy03@2026!'],
+        4 => ['Phạm Ngọc Mai', 'mai.pham@example.test', 'NhatKy04@2026!'],
+        5 => ['Võ Quốc Bảo', 'bao.vo@example.test', 'NhatKy05@2026!'],
+        6 => ['Đặng Thu Hà', 'ha.dang@example.test', 'NhatKy06@2026!'],
+        7 => ['Bùi Thanh Tùng', 'tung.bui@example.test', 'NhatKy07@2026!'],
+        8 => ['Đỗ Mỹ Linh', 'linh.do@example.test', 'NhatKy08@2026!'],
+        9 => ['Hồ Đức Long', 'long.ho@example.test', 'NhatKy09@2026!'],
+        10 => ['Nguyễn Khánh Vy', 'vy.nguyen@example.test', 'NhatKy10@2026!'],
+        11 => ['Trương Gia Huy', 'huy.truong@example.test', 'NhatKy11@2026!'],
+        12 => ['Phan Ngọc Hân', 'han.phan@example.test', 'NhatKy12@2026!'],
+        13 => ['Mai Tuấn Kiệt', 'kiet.mai@example.test', 'NhatKy13@2026!'],
+        14 => ['Dương Bảo Trâm', 'tram.duong@example.test', 'NhatKy14@2026!'],
+        15 => ['Lý Minh Khang', 'khang.ly@example.test', 'NhatKy15@2026!'],
+        16 => ['Cao Thị Hương', 'huong.cao@example.test', 'NhatKy16@2026!'],
+    ];
+
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -36,19 +54,25 @@ final class DemoEngagementSeeder extends Seeder
         $mealTypes = ['breakfast', 'lunch', 'dinner', 'snack'];
 
         for ($index = 0; $index <= 16; $index++) {
-            $email = sprintf('demo-%02d@example.test', $index);
-            $user = User::query()->where('email', $index === 0 ? 'user@dinhduong.test' : $email)->first();
+            [$name, $email, $password] = self::ACCOUNTS[$index] ?? [null, 'user@dinhduong.test', null];
+            $user = User::query()->where('email', $email)->first();
             if ($index === 0 && ! $user) {
                 continue;
             }
             if (! $user) {
-                $user = User::factory()->create([
-                    'name' => sprintf('Demo %02d · dữ liệu mô phỏng', $index),
-                    'email' => $email,
-                    'password' => Str::random(64),
-                    'email_verified_at' => now(),
-                    'status' => $index % 7 === 0 ? 'locked' : 'active',
-                ]);
+                $legacyEmail = sprintf('demo-%02d@example.test', $index);
+                $user = User::query()->where('email', $legacyEmail)->first();
+                if ($user) {
+                    $user->update(['name' => $name, 'email' => $email, 'password' => $password]);
+                } else {
+                    $user = User::factory()->create([
+                        'name' => $name,
+                        'email' => $email,
+                        'password' => $password,
+                        'email_verified_at' => now(),
+                        'status' => $index % 7 === 0 ? 'locked' : 'active',
+                    ]);
+                }
             }
 
             if ($index >= 1 && $index <= 12) {
