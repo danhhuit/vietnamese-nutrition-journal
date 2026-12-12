@@ -53,7 +53,7 @@ npm run build
 
 `nutrition:install` tạo database `nhat_ky_dinh_duong` nếu chưa có, chạy migrations và seed dữ liệu demo. **Chỉ chạy trên database rỗng**: Seeder hiện tạo bản ghi mới và sẽ xung đột khóa duy nhất nếu chạy lại. `php artisan nutrition:install --fresh` hoặc `php artisan migrate:fresh --seed` xóa dữ liệu cũ; chỉ dùng cho bản demo có thể bỏ.
 
-Sau khi cài mới, tài khoản demo: `user@dinhduong.test` / `User@123` ở `/login` và `admin@dinhduong.test` / `Admin@123` ở `/login/admin`. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
+Sau khi cài mới, tài khoản demo: `user@dinhduong.test` ở `/login` và `admin@dinhduong.test` ở `/login/admin`, đều dùng mật khẩu `NhatKyDemo@2026!`. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
 
 Để có biểu đồ và danh sách phong phú khi demo, bản cài mới nạp thêm 16 tài khoản tên Việt hư cấu với email dạng `ten.ho@example.test`, nhật ký tối đa 28 ngày, yêu thích và truy vấn mô phỏng. Danh sách từng email và mật khẩu nằm trong `README.md`. Trên database cục bộ đã có dữ liệu danh mục, chạy riêng `php artisan db:seed --class=DemoEngagementSeeder` sau `php artisan migrate`; lệnh này đổi các tài khoản cũ `demo-XX@example.test` tại chỗ, không xóa lịch sử và không chạy ở môi trường `production`. Tài khoản `user@dinhduong.test` có nhật ký lịch sử để xem báo cáo. Các truy vấn/sự kiện mô phỏng được đánh dấu `[DEMO]`/`demo`.
 
@@ -92,7 +92,7 @@ cd D:\lap-trinh-ma-nguon-mo\src
 php artisan queue:work --tries=3
 ```
 
-Với `MAIL_MAILER=log`, worker ghi nội dung thư vào `storage/logs/laravel.log`. Nếu muốn gửi thư thật, cấu hình SMTP trong `.env` rồi chạy `php artisan config:clear` và khởi động lại worker. Terminal 3 là tùy chọn khi chỉnh CSS/JS/Blade:
+Với `MAIL_MAILER=log`, worker ghi nội dung thư vào `storage/logs/laravel.log`. Nếu muốn gửi thư thật, xem mục "Gửi email khôi phục mật khẩu" bên dưới. Terminal 3 là tùy chọn khi chỉnh CSS/JS/Blade:
 
 ```powershell
 npm run dev
@@ -125,7 +125,27 @@ npm audit
 
 Bộ test dùng SQLite trong bộ nhớ, độc lập với MySQL Laragon. Kiểm tra giao diện ở `/`, `/foods`, `/dishes`, `/restaurants`, `/login` và `/login/admin`. Đăng nhập tài khoản demo để thử nhật ký, báo cáo và màn hình quản trị.
 
-## 7. Xử lý lỗi thường gặp
+## 7. Gửi email khôi phục mật khẩu qua Gmail
+
+Ứng dụng hiện gửi **liên kết đặt lại mật khẩu**, không gửi mã OTP. `MAIL_MAILER=log` chỉ ghi thư vào `storage/logs/laravel.log`. Để thư đến hộp thư thật, bật xác minh 2 bước cho tài khoản Gmail gửi, tạo **App Password** trong Google Account, rồi đặt các dòng sau trong `.env` cục bộ:
+
+```dotenv
+APP_URL=http://127.0.0.1:8000
+QUEUE_CONNECTION=database
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your@gmail.com
+MAIL_PASSWORD=APP_PASSWORD_CUA_BAN
+MAIL_FROM_ADDRESS=your@gmail.com
+MAIL_FROM_NAME="Dinh dưỡng Việt"
+```
+
+Thay `your@gmail.com` bằng địa chỉ Gmail gửi và `APP_PASSWORD_CUA_BAN` bằng App Password do Google cấp, không dùng mật khẩu đăng nhập Gmail. `.env` đã bị Git bỏ qua; không gửi App Password qua chat hoặc commit. Sau khi sửa `.env`, chạy `php artisan config:clear`, khởi động lại `php artisan queue:work --tries=3`, rồi thử quên mật khẩu với **một tài khoản đã đăng ký bằng email thật mà bạn nhận thư được**. Các email `@example.test` và `@dinhduong.test` chỉ dùng cho demo, không nhận thư. Nếu thử trên máy khác, đặt `APP_URL` thành địa chỉ ứng dụng mà thiết bị mở được.
+
+Kiểm tra `php artisan queue:failed` và `storage/logs/laravel.log` nếu chưa có thư. Xem thêm [hướng dẫn App Password của Google](https://support.google.com/accounts/answer/185833) và [hướng dẫn đặt lại mật khẩu Laravel](https://laravel.com/docs/13.x/passwords).
+
+## 8. Xử lý lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
@@ -137,6 +157,6 @@ Bộ test dùng SQLite trong bộ nhớ, độc lập với MySQL Laragon. Kiể
 | Google Places 403 / Geoapify 401 hoặc 429 | Kiểm tra key, quyền API, Billing (Google), giới hạn IP hoặc quota trong trang quản trị nhà cung cấp. |
 | `git pull --ff-only` bị từ chối | Xem `git status`, lưu các sửa đổi cục bộ bằng commit hoặc stash rồi giải quyết lịch sử nhánh. Không dùng lệnh xóa/reset nếu chưa sao lưu. |
 
-## 8. Sơ đồ và tái tạo ảnh
+## 9. Sơ đồ và tái tạo ảnh
 
 Mở [bộ sơ đồ Use Case, Sequence và ERD](diagrams/README.md). Các SVG/PNG đã có sẵn, không cần Java để chạy web. Khi muốn sửa sơ đồ, dùng Java 17+ và PlantUML theo hướng dẫn trong thư mục sơ đồ.

@@ -77,14 +77,14 @@ php artisan serve --host=127.0.0.1 --port=8000
 php artisan queue:work --tries=3
 ```
 
-Truy cập [http://127.0.0.1:8000](http://127.0.0.1:8000). Người dùng đăng nhập tại `/login`; quản trị viên đăng nhập tại `/login/admin`. Khi dùng `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log` sau khi worker xử lý.
+Truy cập [http://127.0.0.1:8000](http://127.0.0.1:8000). Người dùng đăng nhập tại `/login`; quản trị viên đăng nhập tại `/login/admin`. Các ô mật khẩu có nút hình con mắt để hiện/ẩn ký tự. Khi dùng `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log` sau khi worker xử lý. Để gửi liên kết đặt lại mật khẩu đến hộp thư thật, xem [cấu hình Gmail SMTP và App Password](docs/HUONG_DAN_CHAY.md#7-gửi-email-khôi-phục-mật-khẩu-qua-gmail).
 
 Seeder tạo hai tài khoản **chỉ dành cho môi trường demo**:
 
 | Vai trò | Email | Mật khẩu ban đầu |
 | --- | --- | --- |
-| Người dùng | `user@dinhduong.test` | `User@123` |
-| Quản trị viên | `admin@dinhduong.test` | `Admin@123` |
+| Người dùng | `user@dinhduong.test` | `NhatKyDemo@2026!` |
+| Quản trị viên | `admin@dinhduong.test` | `NhatKyDemo@2026!` |
 
 Đổi mật khẩu hoặc xóa tài khoản mẫu trước khi cho người khác truy cập.
 
@@ -92,26 +92,26 @@ Seeder tạo hai tài khoản **chỉ dành cho môi trường demo**:
 
 Khi cài mới, `DatabaseSeeder` nạp thêm **16 tài khoản mô phỏng** với tên Việt và địa chỉ email theo cấu trúc tên người. Tên và email chỉ là danh tính giả lập; miền `example.test` không nhận thư thật. Mỗi tài khoản có nhật ký tối đa 28 ngày với bốn bữa/ngày, nước uống, cân nặng định kỳ và các mục yêu thích. Tài khoản `user@dinhduong.test` cũng có dữ liệu những ngày trước để xem biểu đồ và xuất báo cáo ngay sau khi đăng nhập.
 
-| Tên tài khoản demo | Email | Mật khẩu ban đầu | Trạng thái |
-| --- | --- | --- | --- |
-| Nguyễn Thị Lan | `lan.nguyen@example.test` | `NhatKy01@2026!` | Hoạt động |
-| Trần Văn Minh | `minh.tran@example.test` | `NhatKy02@2026!` | Hoạt động |
-| Lê Hoàng Anh | `anh.le@example.test` | `NhatKy03@2026!` | Hoạt động |
-| Phạm Ngọc Mai | `mai.pham@example.test` | `NhatKy04@2026!` | Hoạt động |
-| Võ Quốc Bảo | `bao.vo@example.test` | `NhatKy05@2026!` | Hoạt động |
-| Đặng Thu Hà | `ha.dang@example.test` | `NhatKy06@2026!` | Hoạt động |
-| Bùi Thanh Tùng | `tung.bui@example.test` | `NhatKy07@2026!` | Đã khóa |
-| Đỗ Mỹ Linh | `linh.do@example.test` | `NhatKy08@2026!` | Hoạt động |
-| Hồ Đức Long | `long.ho@example.test` | `NhatKy09@2026!` | Hoạt động |
-| Nguyễn Khánh Vy | `vy.nguyen@example.test` | `NhatKy10@2026!` | Hoạt động |
-| Trương Gia Huy | `huy.truong@example.test` | `NhatKy11@2026!` | Hoạt động |
-| Phan Ngọc Hân | `han.phan@example.test` | `NhatKy12@2026!` | Hoạt động |
-| Mai Tuấn Kiệt | `kiet.mai@example.test` | `NhatKy13@2026!` | Hoạt động |
-| Dương Bảo Trâm | `tram.duong@example.test` | `NhatKy14@2026!` | Đã khóa |
-| Lý Minh Khang | `khang.ly@example.test` | `NhatKy15@2026!` | Hoạt động |
-| Cao Thị Hương | `huong.cao@example.test` | `NhatKy16@2026!` | Hoạt động |
+| Tên tài khoản demo | Email | Trạng thái |
+| --- | --- | --- |
+| Nguyễn Thị Lan | `lan.nguyen@example.test` | Hoạt động |
+| Trần Văn Minh | `minh.tran@example.test` | Hoạt động |
+| Lê Hoàng Anh | `anh.le@example.test` | Hoạt động |
+| Phạm Ngọc Mai | `mai.pham@example.test` | Hoạt động |
+| Võ Quốc Bảo | `bao.vo@example.test` | Hoạt động |
+| Đặng Thu Hà | `ha.dang@example.test` | Hoạt động |
+| Bùi Thanh Tùng | `tung.bui@example.test` | Đã khóa |
+| Đỗ Mỹ Linh | `linh.do@example.test` | Hoạt động |
+| Hồ Đức Long | `long.ho@example.test` | Hoạt động |
+| Nguyễn Khánh Vy | `vy.nguyen@example.test` | Hoạt động |
+| Trương Gia Huy | `huy.truong@example.test` | Hoạt động |
+| Phan Ngọc Hân | `han.phan@example.test` | Hoạt động |
+| Mai Tuấn Kiệt | `kiet.mai@example.test` | Hoạt động |
+| Dương Bảo Trâm | `tram.duong@example.test` | Đã khóa |
+| Lý Minh Khang | `khang.ly@example.test` | Hoạt động |
+| Cao Thị Hương | `huong.cao@example.test` | Hoạt động |
 
-Hai tài khoản ở trạng thái **Đã khóa** cần Admin mở khóa trước khi đăng nhập. Đây là mật khẩu công khai cho môi trường demo; không triển khai các tài khoản này ra môi trường thật.
+**Cả 18 tài khoản mẫu** (16 tài khoản trên, người dùng và Admin) dùng chung mật khẩu `NhatKyDemo@2026!`. Hai tài khoản ở trạng thái **Đã khóa** cần Admin mở khóa trước khi đăng nhập. Đây là mật khẩu công khai cho môi trường demo; không triển khai các tài khoản này ra môi trường thật.
 
 Lượt tra cứu mô phỏng có tiền tố `[DEMO]`; sự kiện trong nhật ký thao tác có loại `demo` và nhãn **mô phỏng**. Món trong nhật ký dùng `source=demo`; trang nhật ký, báo cáo và dashboard Admin hiển thị thông báo khi số liệu có dữ liệu này. Đây là dữ liệu tạo bằng mã để thử giao diện và báo cáo, **không phải hoạt động người dùng hoặc số liệu sức khỏe có thật**.
 
@@ -123,7 +123,7 @@ php artisan db:seed --class=DemoEngagementSeeder
 
 Seeder không chạy trong `APP_ENV=production`. Chạy lại trong cùng ngày không nhân đôi các bản ghi demo; những ngày sau, seeder bổ sung ngày mới để duy trì khoảng dữ liệu gần đây. Không dùng lệnh này trên môi trường chứa dữ liệu thật.
 
-Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`, seeder đổi **chính những tài khoản đó** sang tên/email ở bảng trên, giữ nguyên ID và lịch sử. Mật khẩu được đặt theo bảng khi chuyển đổi; những lần chạy sau không ghi đè mật khẩu đã đổi thủ công.
+Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`, seeder đổi **chính những tài khoản đó** sang tên/email ở bảng trên, giữ nguyên ID và lịch sử. Mỗi lần chạy seeder trong môi trường local, mật khẩu của 18 tài khoản mẫu được đặt lại về mật khẩu chung.
 
 ## Cấu hình tùy chọn
 
