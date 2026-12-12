@@ -77,7 +77,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 php artisan queue:work --tries=3
 ```
 
-Truy cập [http://127.0.0.1:8000](http://127.0.0.1:8000). Người dùng đăng nhập tại `/login`; quản trị viên đăng nhập tại `/login/admin`. Các ô mật khẩu có nút hình con mắt để hiện/ẩn ký tự. Khi dùng `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log` sau khi worker xử lý. Để gửi liên kết đặt lại mật khẩu đến hộp thư thật, xem [cấu hình Gmail SMTP và App Password](docs/HUONG_DAN_CHAY.md#7-gửi-email-khôi-phục-mật-khẩu-qua-gmail).
+Truy cập [http://127.0.0.1:8000](http://127.0.0.1:8000). Người dùng đăng nhập tại `/login`; quản trị viên đăng nhập tại `/login/admin`. Các ô mật khẩu có nút hình con mắt để hiện/ẩn ký tự. Khi dùng `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log` sau khi worker xử lý. Để gửi liên kết đặt lại mật khẩu đến hộp thư thật, xem [cấu hình Gmail SMTP và App Password](docs/HUONG_DAN_CHAY.md#7-gửi-email-khôi-phục-mật-khẩu-qua-gmail). Dòng `DONE` của `queue:work` xác nhận job gửi đã xử lý thành công, không xác nhận thư đã vào Inbox; hãy kiểm tra đúng địa chỉ nhận, mục Spam và thư trả về. Địa chỉ nhận phải thuộc một tài khoản đã đăng ký trong ứng dụng; `MAIL_FROM_ADDRESS` chỉ là địa chỉ gửi.
 
 Seeder tạo hai tài khoản **chỉ dành cho môi trường demo**:
 
