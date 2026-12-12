@@ -132,7 +132,7 @@ Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`,
 | `GEOAPIFY_API_KEY` | Bật tìm quán trực tiếp bằng Geoapify Places. |
 | `GOOGLE_PLACES_API_KEY` | Nguồn dự phòng khi Geoapify không khả dụng. |
 | `MAIL_MAILER` và các biến `MAIL_*` | Đổi từ ghi email vào log sang SMTP khi cần gửi email thật. |
-| `APP_URL` | Địa chỉ ứng dụng; đặt đúng tên miền Laragon hoặc URL của server. |
+| `APP_URL` | Địa chỉ ứng dụng dùng để tạo liên kết trong email. Với `php artisan serve --host=127.0.0.1 --port=8000`, đặt `APP_URL=http://127.0.0.1:8000`. Chỉ dùng tên miền Laragon `.test` nếu máy mở được tên miền đó. |
 
 API key được đọc ở phía PHP; không đưa vào JavaScript hay commit `.env`. Nếu chưa có key địa điểm, người dùng vẫn xem được danh mục quán lưu trong database. Sau khi đổi cấu hình, chạy `php artisan config:clear` và khởi động lại queue worker nếu đã sửa cấu hình email.
 

@@ -143,7 +143,7 @@ MAIL_FROM_NAME="Dinh dưỡng Việt"
 
 Thay `your@gmail.com` bằng địa chỉ Gmail gửi và `APP_PASSWORD_CUA_BAN` bằng App Password do Google cấp, không dùng mật khẩu đăng nhập Gmail. `.env` đã bị Git bỏ qua; không gửi App Password qua chat hoặc commit. Sau khi sửa `.env`, chạy `php artisan config:clear`, khởi động lại `php artisan queue:work --tries=3`, rồi thử quên mật khẩu với **một tài khoản đã đăng ký bằng email thật mà bạn nhận thư được**. Các email `@example.test` và `@dinhduong.test` chỉ dùng cho demo, không nhận thư. Nếu thử trên máy khác, đặt `APP_URL` thành địa chỉ ứng dụng mà thiết bị mở được.
 
-Kiểm tra `php artisan queue:failed` và `storage/logs/laravel.log` nếu chưa có thư. Xem thêm [hướng dẫn App Password của Google](https://support.google.com/accounts/answer/185833) và [hướng dẫn đặt lại mật khẩu Laravel](https://laravel.com/docs/13.x/passwords).
+Kiểm tra `php artisan queue:failed` và `storage/logs/laravel.log` nếu chưa có thư. Nếu email đã đến nhưng liên kết báo `DNS_PROBE_FINISHED_NXDOMAIN`, hãy kiểm tra `APP_URL`: với `php artisan serve --host=127.0.0.1 --port=8000`, dùng `APP_URL=http://127.0.0.1:8000`; chỉ dùng tên miền Laragon `.test` khi máy đã phân giải được tên miền đó. Chạy `php artisan config:clear`, khởi động lại queue worker, rồi yêu cầu **liên kết mới**. Xem thêm [hướng dẫn App Password của Google](https://support.google.com/accounts/answer/185833) và [hướng dẫn đặt lại mật khẩu Laravel](https://laravel.com/docs/13.x/passwords).
 
 ## 8. Xử lý lỗi thường gặp
 
