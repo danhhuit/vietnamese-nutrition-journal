@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title TRÌNH TỰ — TÌM QUÁN QUANH VỊ TRÍ VÀ DỰ PHÒNG
+title Sequence Diagram - Tìm quán quanh vị trí và dự phòng
 autonumber
 actor "Người dùng" as User
 boundary "Trình duyệt" as Browser

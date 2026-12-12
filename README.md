@@ -10,6 +10,8 @@ Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều h�
 
 [Bộ sơ đồ UML/ERD](docs/diagrams/README.md) có **2 Use Case Diagram**, **5 Sequence Diagram** và **2 phần ERD** dựa trên routes, controller/service và migrations của mã hiện tại. Mỗi sơ đồ có nguồn PlantUML chỉnh sửa được, SVG vector và PNG; toàn bộ dùng màu đơn sắc và font Segoe UI. Xem [hướng dẫn chạy và nâng cấp đầy đủ](docs/HUONG_DAN_CHAY.md) trước khi chạy lệnh có tác động đến database.
 
+Tiêu đề trên cả 9 hình theo mẫu **[Tên tiếng Anh sơ đồ] - [Chức năng]**, ví dụ `Sequence Diagram - Đăng ký và gửi thư xác minh`.
+
 **Mã mới nhất đã đối chiếu ngày 12/12/2026:** cập nhật từ `origin/main` tại `eb8e85f` trước khi tạo bộ sơ đồ. Phân quyền hiện hành chỉ gồm `user` và `admin` qua `users.role`; `permission_groups` là bảng tương thích dữ liệu cũ, không còn menu nhóm quyền hoạt động.
 
 ## Cập nhật vận hành tháng 12/2026

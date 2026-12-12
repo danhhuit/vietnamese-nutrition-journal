@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title ERD NGHIỆP VỤ — DANH MỤC, HỒ SƠ VÀ NHẬT KÝ
+title Entity Relationship Diagram - Danh mục, hồ sơ và nhật ký
 hide circle
 skinparam linetype ortho
 skinparam nodesep 25

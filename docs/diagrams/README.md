@@ -2,6 +2,8 @@
 
 Các sơ đồ này mô tả **mã hiện tại**, đối chiếu với `routes/web.php`, `routes/auth.php`, các controller/service và migrations. Bản nguồn `.puml` có thể sửa; `.svg` là bản vector để chèn vào báo cáo, `.png` dùng khi phần mềm soạn thảo không hỗ trợ SVG.
 
+Tiêu đề trong mỗi hình theo mẫu **[Tên tiếng Anh của loại sơ đồ] - [Chức năng]**: `Use Case Diagram`, `Sequence Diagram` hoặc `Entity Relationship Diagram`, tiếp theo là tên chức năng bằng tiếng Việt.
+
 ## Use Case Diagram
 
 | Phạm vi | Xem vector | Ảnh PNG | Nguồn PlantUML |

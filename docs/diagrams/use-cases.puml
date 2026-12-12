@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title CA SỬ DỤNG — KHÁCH VÀ NGƯỜI DÙNG
+title Use Case Diagram - Khách và người dùng
 left to right direction
 skinparam nodesep 36
 skinparam ranksep 42

@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title TRÌNH TỰ — ĐĂNG KÝ VÀ GỬI THƯ XÁC MINH
+title Sequence Diagram - Đăng ký và gửi thư xác minh
 autonumber
 actor "Khách" as Guest
 boundary "Trang đăng ký" as UI

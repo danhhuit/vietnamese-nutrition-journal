@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title ERD HỆ THỐNG — QUẢN TRỊ VÀ HẠ TẦNG LARAVEL
+title Entity Relationship Diagram - Quản trị và hạ tầng Laravel
 hide circle
 skinparam linetype ortho
 skinparam nodesep 30

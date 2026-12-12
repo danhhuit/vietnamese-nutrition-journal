@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title TRÌNH TỰ — GHI MÓN VÀ CẬP NHẬT DINH DƯỠNG
+title Sequence Diagram - Ghi món và cập nhật dinh dưỡng
 autonumber
 actor "Người dùng" as User
 boundary "Alpine.js / fetch" as UI

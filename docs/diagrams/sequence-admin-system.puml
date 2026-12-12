@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title TRÌNH TỰ — QUẢN TRỊ BẢO TRÌ VÀ SAO LƯU
+title Sequence Diagram - Quản trị bảo trì và sao lưu
 autonumber
 actor "Quản trị viên" as Admin
 boundary "Giao diện quản trị" as UI

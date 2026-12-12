@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title CA SỬ DỤNG — QUẢN TRỊ HỆ THỐNG
+title Use Case Diagram - Quản trị hệ thống
 left to right direction
 skinparam nodesep 42
 skinparam ranksep 48

@@ -1,6 +1,6 @@
 @startuml
 !include style.puml
-title TRÌNH TỰ — GỢI Ý MÓN THEO CALO CÒN LẠI
+title Sequence Diagram - Gợi ý món theo calo còn lại
 autonumber
 actor "Người dùng" as User
 boundary "Trang gợi ý" as UI
