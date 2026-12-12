@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use LogicException;
 
 /**
@@ -18,23 +19,25 @@ use LogicException;
  */
 final class DemoEngagementSeeder extends Seeder
 {
+    public const PASSWORD = 'NhatKyDemo@2026!';
+
     private const ACCOUNTS = [
-        1 => ['Nguyễn Thị Lan', 'lan.nguyen@example.test', 'NhatKy01@2026!'],
-        2 => ['Trần Văn Minh', 'minh.tran@example.test', 'NhatKy02@2026!'],
-        3 => ['Lê Hoàng Anh', 'anh.le@example.test', 'NhatKy03@2026!'],
-        4 => ['Phạm Ngọc Mai', 'mai.pham@example.test', 'NhatKy04@2026!'],
-        5 => ['Võ Quốc Bảo', 'bao.vo@example.test', 'NhatKy05@2026!'],
-        6 => ['Đặng Thu Hà', 'ha.dang@example.test', 'NhatKy06@2026!'],
-        7 => ['Bùi Thanh Tùng', 'tung.bui@example.test', 'NhatKy07@2026!'],
-        8 => ['Đỗ Mỹ Linh', 'linh.do@example.test', 'NhatKy08@2026!'],
-        9 => ['Hồ Đức Long', 'long.ho@example.test', 'NhatKy09@2026!'],
-        10 => ['Nguyễn Khánh Vy', 'vy.nguyen@example.test', 'NhatKy10@2026!'],
-        11 => ['Trương Gia Huy', 'huy.truong@example.test', 'NhatKy11@2026!'],
-        12 => ['Phan Ngọc Hân', 'han.phan@example.test', 'NhatKy12@2026!'],
-        13 => ['Mai Tuấn Kiệt', 'kiet.mai@example.test', 'NhatKy13@2026!'],
-        14 => ['Dương Bảo Trâm', 'tram.duong@example.test', 'NhatKy14@2026!'],
-        15 => ['Lý Minh Khang', 'khang.ly@example.test', 'NhatKy15@2026!'],
-        16 => ['Cao Thị Hương', 'huong.cao@example.test', 'NhatKy16@2026!'],
+        1 => ['Nguyễn Thị Lan', 'lan.nguyen@example.test'],
+        2 => ['Trần Văn Minh', 'minh.tran@example.test'],
+        3 => ['Lê Hoàng Anh', 'anh.le@example.test'],
+        4 => ['Phạm Ngọc Mai', 'mai.pham@example.test'],
+        5 => ['Võ Quốc Bảo', 'bao.vo@example.test'],
+        6 => ['Đặng Thu Hà', 'ha.dang@example.test'],
+        7 => ['Bùi Thanh Tùng', 'tung.bui@example.test'],
+        8 => ['Đỗ Mỹ Linh', 'linh.do@example.test'],
+        9 => ['Hồ Đức Long', 'long.ho@example.test'],
+        10 => ['Nguyễn Khánh Vy', 'vy.nguyen@example.test'],
+        11 => ['Trương Gia Huy', 'huy.truong@example.test'],
+        12 => ['Phan Ngọc Hân', 'han.phan@example.test'],
+        13 => ['Mai Tuấn Kiệt', 'kiet.mai@example.test'],
+        14 => ['Dương Bảo Trâm', 'tram.duong@example.test'],
+        15 => ['Lý Minh Khang', 'khang.ly@example.test'],
+        16 => ['Cao Thị Hương', 'huong.cao@example.test'],
     ];
 
     public function run(): void
@@ -53,8 +56,15 @@ final class DemoEngagementSeeder extends Seeder
         $restaurantByDish = DB::table('dish_restaurant')->pluck('restaurant_id', 'dish_id');
         $mealTypes = ['breakfast', 'lunch', 'dinner', 'snack'];
 
+        foreach (['admin@dinhduong.test', 'user@dinhduong.test'] as $sampleEmail) {
+            $sample = User::query()->where('email', $sampleEmail)->first();
+            if ($sample && ! Hash::check(self::PASSWORD, $sample->password)) {
+                $sample->update(['password' => self::PASSWORD]);
+            }
+        }
+
         for ($index = 0; $index <= 16; $index++) {
-            [$name, $email, $password] = self::ACCOUNTS[$index] ?? [null, 'user@dinhduong.test', null];
+            [$name, $email] = self::ACCOUNTS[$index] ?? [null, 'user@dinhduong.test'];
             $user = User::query()->where('email', $email)->first();
             if ($index === 0 && ! $user) {
                 continue;
@@ -63,16 +73,19 @@ final class DemoEngagementSeeder extends Seeder
                 $legacyEmail = sprintf('demo-%02d@example.test', $index);
                 $user = User::query()->where('email', $legacyEmail)->first();
                 if ($user) {
-                    $user->update(['name' => $name, 'email' => $email, 'password' => $password]);
+                    $user->update(['name' => $name, 'email' => $email, 'password' => self::PASSWORD]);
                 } else {
                     $user = User::factory()->create([
                         'name' => $name,
                         'email' => $email,
-                        'password' => $password,
+                        'password' => self::PASSWORD,
                         'email_verified_at' => now(),
                         'status' => $index % 7 === 0 ? 'locked' : 'active',
                     ]);
                 }
+            }
+            if ($index > 0 && ! Hash::check(self::PASSWORD, $user->password)) {
+                $user->update(['password' => self::PASSWORD]);
             }
 
             if ($index >= 1 && $index <= 12) {

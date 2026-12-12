@@ -32,8 +32,8 @@
                                 @csrf
                                 @method('PATCH')
                                 <label class="label" for="user-password-{{ $user->id }}">Mật khẩu mới</label>
-                                <input id="user-password-{{ $user->id }}" name="password" type="password" minlength="12" class="input" autocomplete="new-password" required>
-                                <input name="password_confirmation" type="password" minlength="12" class="input mt-2" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required>
+                                <x-text-input id="user-password-{{ $user->id }}" name="password" type="password" minlength="12" autocomplete="new-password" required />
+                                <x-text-input name="password_confirmation" type="password" minlength="12" class="mt-2" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required />
                                 <button class="btn-secondary mt-2">Đổi mật khẩu</button>
                             </form>
                             @unless($user->isAdmin())

@@ -86,7 +86,9 @@ final class AdminFiltersAndDemoSeederTest extends TestCase
         $lan = User::where('email', 'lan.nguyen@example.test')->firstOrFail();
         self::assertSame($legacy->id, $lan->id);
         self::assertSame('Nguyễn Thị Lan', $lan->name);
-        self::assertTrue(Hash::check('NhatKy01@2026!', $lan->password));
+        self::assertTrue(Hash::check('NhatKyDemo@2026!', $lan->password));
+        self::assertTrue(Hash::check('NhatKyDemo@2026!', User::where('email', 'admin@dinhduong.test')->firstOrFail()->password));
+        self::assertTrue(Hash::check('NhatKyDemo@2026!', User::where('email', 'user@dinhduong.test')->firstOrFail()->password));
         self::assertFalse(User::where('email', 'demo-01@example.test')->exists());
         self::assertGreaterThanOrEqual(200, DailyLog::count());
         self::assertGreaterThanOrEqual(600, FoodLogEntry::where('source', 'demo')->count());
@@ -110,6 +112,6 @@ final class AdminFiltersAndDemoSeederTest extends TestCase
         $lan->update(['password' => 'ChangedDemoPassword123!']);
         $this->seed(DemoEngagementSeeder::class);
         self::assertSame($before, [User::count(), DailyLog::count(), FoodLogEntry::count(), Favorite::count(), SearchLog::count(), ActivityLog::count()]);
-        self::assertTrue(Hash::check('ChangedDemoPassword123!', $lan->fresh()->password));
+        self::assertTrue(Hash::check('NhatKyDemo@2026!', $lan->fresh()->password));
     }
 }
