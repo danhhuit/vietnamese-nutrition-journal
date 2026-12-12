@@ -58,7 +58,9 @@ class NewPasswordController extends Controller
         $account = User::where('email', $request->email)->first();
 
         return $status == Password::PASSWORD_RESET
-                    ? redirect()->route($account?->isAdmin() ? 'login.admin' : 'login')->with('status', __($status))
+                    ? redirect()->route($account?->isAdmin() ? 'login.admin' : 'login')->with('status', $account?->status === 'locked'
+                        ? __('Mật khẩu đã được đổi. Tài khoản đang bị khóa; vui lòng liên hệ quản trị viên để mở khóa.')
+                        : __($status))
                     : back()->withInput($request->only('email'))
                         ->withErrors(['email' => __($status)]);
     }

@@ -112,6 +112,6 @@ final class AdminFiltersAndDemoSeederTest extends TestCase
         $lan->update(['password' => 'ChangedDemoPassword123!']);
         $this->seed(DemoEngagementSeeder::class);
         self::assertSame($before, [User::count(), DailyLog::count(), FoodLogEntry::count(), Favorite::count(), SearchLog::count(), ActivityLog::count()]);
-        self::assertTrue(Hash::check('NhatKyDemo@2026!', $lan->fresh()->password));
+        self::assertTrue(Hash::check('ChangedDemoPassword123!', $lan->fresh()->password));
     }
 }

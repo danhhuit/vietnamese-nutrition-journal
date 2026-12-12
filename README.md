@@ -15,6 +15,8 @@
 
 Giao diện hỗ trợ tiếng Việt và tiếng Anh, chế độ sáng/tối và thông báo trong ứng dụng. Tên món và tên riêng trong dữ liệu vẫn giữ nguyên ngôn ngữ gốc.
 
+Khi đăng ký, đặt lại hoặc đổi mật khẩu, hệ thống yêu cầu **12–128 ký tự**, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt; trường xác nhận phải khớp. Sau khi đặt lại thành công, người dùng đăng nhập bằng mật khẩu mới. Tài khoản bị khóa vẫn cần Admin mở khóa trước khi đăng nhập; màn hình thông báo rõ trạng thái này.
+
 ## Công nghệ
 
 - **Backend:** PHP 8.3+, Laravel 13, MySQL/MariaDB, Laravel Queue dùng database driver.
@@ -111,7 +113,7 @@ Khi cài mới, `DatabaseSeeder` nạp thêm **16 tài khoản mô phỏng** v�
 | Lý Minh Khang | `khang.ly@example.test` | Hoạt động |
 | Cao Thị Hương | `huong.cao@example.test` | Hoạt động |
 
-**Cả 18 tài khoản mẫu** (16 tài khoản trên, người dùng và Admin) dùng chung mật khẩu `NhatKyDemo@2026!`. Hai tài khoản ở trạng thái **Đã khóa** cần Admin mở khóa trước khi đăng nhập. Đây là mật khẩu công khai cho môi trường demo; không triển khai các tài khoản này ra môi trường thật.
+**Cả 18 tài khoản mẫu** (16 tài khoản trên, người dùng và Admin) được tạo ban đầu với mật khẩu chung `NhatKyDemo@2026!`. Sau khi đổi mật khẩu, hãy dùng mật khẩu mới của tài khoản đó. Hai tài khoản ở trạng thái **Đã khóa** cần Admin mở khóa trước khi đăng nhập. Đây là mật khẩu công khai cho môi trường demo; không triển khai các tài khoản này ra môi trường thật.
 
 Lượt tra cứu mô phỏng có tiền tố `[DEMO]`; sự kiện trong nhật ký thao tác có loại `demo` và nhãn **mô phỏng**. Món trong nhật ký dùng `source=demo`; trang nhật ký, báo cáo và dashboard Admin hiển thị thông báo khi số liệu có dữ liệu này. Đây là dữ liệu tạo bằng mã để thử giao diện và báo cáo, **không phải hoạt động người dùng hoặc số liệu sức khỏe có thật**.
 
@@ -123,7 +125,7 @@ php artisan db:seed --class=DemoEngagementSeeder
 
 Seeder không chạy trong `APP_ENV=production`. Chạy lại trong cùng ngày không nhân đôi các bản ghi demo; những ngày sau, seeder bổ sung ngày mới để duy trì khoảng dữ liệu gần đây. Không dùng lệnh này trên môi trường chứa dữ liệu thật.
 
-Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`, seeder đổi **chính những tài khoản đó** sang tên/email ở bảng trên, giữ nguyên ID và lịch sử. Mỗi lần chạy seeder trong môi trường local, mật khẩu của 18 tài khoản mẫu được đặt lại về mật khẩu chung.
+Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`, seeder đổi **chính những tài khoản đó** sang tên/email ở bảng trên, giữ nguyên ID và lịch sử. Chạy lại `DemoEngagementSeeder` **không ghi đè mật khẩu đã được đổi**; chỉ `migrate:fresh --seed` tạo lại tài khoản và mật khẩu ban đầu.
 
 ## Cấu hình tùy chọn
 

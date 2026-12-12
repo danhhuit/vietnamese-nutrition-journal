@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use App\Notifications\QueuedResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -59,13 +60,34 @@ class PasswordResetTest extends TestCase
             $response = $this->post('/reset-password', [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'StrongReset123!',
+                'password_confirmation' => 'StrongReset123!',
             ]);
 
             $response
                 ->assertSessionHasNoErrors()
                 ->assertRedirect(route('login'));
+
+            $this->assertTrue(Hash::check('StrongReset123!', $user->fresh()->password));
+            $this->post('/login', ['email' => $user->email, 'password' => 'StrongReset123!'])
+                ->assertRedirect(route('dashboard', absolute: false));
+
+            return true;
+        });
+    }
+
+    public function test_reset_rejects_weak_password_and_explains_locked_account_after_success(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['status' => 'locked']);
+        $this->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, QueuedResetPassword::class, function ($notification) use ($user) {
+            $payload = ['token' => $notification->token, 'email' => $user->email];
+            $this->post('/reset-password', $payload + ['password' => 'weakpassword', 'password_confirmation' => 'weakpassword'])
+                ->assertSessionHasErrors('password');
+            $this->post('/reset-password', $payload + ['password' => 'StrongReset123!', 'password_confirmation' => 'StrongReset123!'])
+                ->assertRedirect(route('login'))->assertSessionHas('status', 'Mật khẩu đã được đổi. Tài khoản đang bị khóa; vui lòng liên hệ quản trị viên để mở khóa.');
 
             return true;
         });

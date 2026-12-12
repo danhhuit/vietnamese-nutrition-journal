@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use LogicException;
 
 /**
@@ -56,13 +55,6 @@ final class DemoEngagementSeeder extends Seeder
         $restaurantByDish = DB::table('dish_restaurant')->pluck('restaurant_id', 'dish_id');
         $mealTypes = ['breakfast', 'lunch', 'dinner', 'snack'];
 
-        foreach (['admin@dinhduong.test', 'user@dinhduong.test'] as $sampleEmail) {
-            $sample = User::query()->where('email', $sampleEmail)->first();
-            if ($sample && ! Hash::check(self::PASSWORD, $sample->password)) {
-                $sample->update(['password' => self::PASSWORD]);
-            }
-        }
-
         for ($index = 0; $index <= 16; $index++) {
             [$name, $email] = self::ACCOUNTS[$index] ?? [null, 'user@dinhduong.test'];
             $user = User::query()->where('email', $email)->first();
@@ -83,9 +75,6 @@ final class DemoEngagementSeeder extends Seeder
                         'status' => $index % 7 === 0 ? 'locked' : 'active',
                     ]);
                 }
-            }
-            if ($index > 0 && ! Hash::check(self::PASSWORD, $user->password)) {
-                $user->update(['password' => self::PASSWORD]);
             }
 
             if ($index >= 1 && $index <= 12) {

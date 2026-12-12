@@ -21,11 +21,19 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'StrongSignup123!',
+            'password_confirmation' => 'StrongSignup123!',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_registration_rejects_weak_password(): void
+    {
+        $this->post('/register', [
+            'name' => 'Test User', 'email' => 'test@example.com',
+            'password' => 'weakpassword', 'password_confirmation' => 'weakpassword',
+        ])->assertSessionHasErrors('password');
     }
 }

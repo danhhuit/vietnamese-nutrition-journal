@@ -538,5 +538,7 @@
     "navigation.health_profile": "Health profile",
     "Dữ liệu demo": "Demo data",
     "Báo cáo này có :count lần ghi món mô phỏng; chỉ dùng để trình diễn.": "This report includes :count simulated meal entries and is for demonstration only.",
-    "Dữ liệu mô phỏng đang được hiển thị trong thống kê: :users tài khoản, :entries lần ghi món và :searches lượt tra cứu.": "Statistics include simulated data: :users accounts, :entries meal entries and :searches searches."
+    "Dữ liệu mô phỏng đang được hiển thị trong thống kê: :users tài khoản, :entries lần ghi món và :searches lượt tra cứu.": "Statistics include simulated data: :users accounts, :entries meal entries and :searches searches.",
+    "Mật khẩu từ 12 đến 128 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.": "Use 12 to 128 characters, including uppercase and lowercase letters, a number, and a symbol.",
+    "Mật khẩu đã được đổi. Tài khoản đang bị khóa; vui lòng liên hệ quản trị viên để mở khóa.": "Password changed. This account is locked; contact an administrator to unlock it."
 }

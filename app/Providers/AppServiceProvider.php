@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Password::defaults(fn () => Password::min(12)->max(128)->mixedCase()->numbers()->symbols());
         RateLimiter::for('notification-poll', fn (Request $request) => Limit::perMinute(60)->by($request->user()->id));
         RateLimiter::for('notification-read', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
         RateLimiter::for('catalog-suggest', fn (Request $request) => Limit::perMinute(90)->by($request->user()->id ?? $request->ip()));

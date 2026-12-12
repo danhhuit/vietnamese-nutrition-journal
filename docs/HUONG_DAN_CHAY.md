@@ -53,7 +53,7 @@ npm run build
 
 `nutrition:install` tạo database `nhat_ky_dinh_duong` nếu chưa có, chạy migrations và seed dữ liệu demo. **Chỉ chạy trên database rỗng**: Seeder hiện tạo bản ghi mới và sẽ xung đột khóa duy nhất nếu chạy lại. `php artisan nutrition:install --fresh` hoặc `php artisan migrate:fresh --seed` xóa dữ liệu cũ; chỉ dùng cho bản demo có thể bỏ.
 
-Sau khi cài mới, tài khoản demo: `user@dinhduong.test` ở `/login` và `admin@dinhduong.test` ở `/login/admin`, đều dùng mật khẩu `NhatKyDemo@2026!`. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
+Sau khi cài mới, tài khoản demo: `user@dinhduong.test` ở `/login` và `admin@dinhduong.test` ở `/login/admin`, đều dùng mật khẩu ban đầu `NhatKyDemo@2026!`. Sau khi đổi mật khẩu, seeder trình diễn không ghi đè mật khẩu mới. Hãy đổi mật khẩu demo trước khi cho người khác truy cập.
 
 Để có biểu đồ và danh sách phong phú khi demo, bản cài mới nạp thêm 16 tài khoản tên Việt hư cấu với email dạng `ten.ho@example.test`, nhật ký tối đa 28 ngày, yêu thích và truy vấn mô phỏng. Danh sách từng email và mật khẩu nằm trong `README.md`. Trên database cục bộ đã có dữ liệu danh mục, chạy riêng `php artisan db:seed --class=DemoEngagementSeeder` sau `php artisan migrate`; lệnh này đổi các tài khoản cũ `demo-XX@example.test` tại chỗ, không xóa lịch sử và không chạy ở môi trường `production`. Tài khoản `user@dinhduong.test` có nhật ký lịch sử để xem báo cáo. Các truy vấn/sự kiện mô phỏng được đánh dấu `[DEMO]`/`demo`.
 

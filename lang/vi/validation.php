@@ -10,6 +10,12 @@ return [
     'max' => ['file' => 'Tệp :attribute không được lớn hơn :max KB.', 'numeric' => 'Trường :attribute không được lớn hơn :max.', 'string' => 'Trường :attribute không được dài hơn :max ký tự.'],
     'min' => ['numeric' => 'Trường :attribute phải ít nhất là :min.', 'string' => 'Trường :attribute phải có ít nhất :min ký tự.'],
     'numeric' => 'Trường :attribute phải là số.',
+    'password' => [
+        'letters' => 'Mật khẩu phải có ít nhất một chữ cái.',
+        'mixed' => 'Mật khẩu phải có cả chữ hoa và chữ thường.',
+        'numbers' => 'Mật khẩu phải có ít nhất một chữ số.',
+        'symbols' => 'Mật khẩu phải có ít nhất một ký tự đặc biệt.',
+    ],
     'required' => 'Vui lòng nhập :attribute.',
     'required_with' => 'Trường :attribute là bắt buộc khi có :values.',
     'string' => 'Trường :attribute phải là chuỗi ký tự.',

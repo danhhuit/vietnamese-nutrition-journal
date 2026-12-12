@@ -14,7 +14,7 @@
         @foreach($users as $user)
             <article data-user-card x-data="{ expanded: false }" class="card p-0 overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-4 p-5">
-                    <div class="min-w-0 wrap-anywhere"><h2 class="panel-title">{{ $user->name }}</h2><p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }} · {{ $user->role }} · {{ $user->status }} @if(str_ends_with($user->email, '@example.test'))<span class="ml-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">{{ __('Tài khoản mô phỏng') }}</span>@endif</p>@unless($user->isAdmin())<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{{ __('Hồ sơ sức khỏe') }}: {{ $user->healthProfile ? __('Đã thiết lập') : __('Chưa thiết lập') }}</p>@endunless</div>
+                    <div class="min-w-0 wrap-anywhere"><h2 class="panel-title">{{ $user->name }}</h2><p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }} · {{ $user->role }} <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold {{ $user->status === 'active' ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100' : 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200' }}">{{ $user->status === 'active' ? __('Đang hoạt động') : __('Đã khóa') }}</span></p>@unless($user->isAdmin())<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{{ __('Hồ sơ sức khỏe') }}: {{ $user->healthProfile ? __('Đã thiết lập') : __('Chưa thiết lập') }}</p>@endunless</div>
                     <div class="flex items-center gap-3">
                         <a class="text-sm underline" href="{{ route('admin.activity.index', ['user_id' => $user->id]) }}">Xem nhật ký</a>
                         <button data-user-card-toggle type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-200 text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-900" @click="expanded = !expanded" :aria-expanded="expanded.toString()" aria-controls="user-controls-{{ $user->id }}" aria-label="Mở hoặc thu gọn tài khoản {{ $user->name }}">
@@ -32,8 +32,9 @@
                                 @csrf
                                 @method('PATCH')
                                 <label class="label" for="user-password-{{ $user->id }}">Mật khẩu mới</label>
-                                <x-text-input id="user-password-{{ $user->id }}" name="password" type="password" minlength="12" autocomplete="new-password" required />
-                                <x-text-input name="password_confirmation" type="password" minlength="12" class="mt-2" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required />
+                                <x-text-input id="user-password-{{ $user->id }}" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required />
+                                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{{ __('Mật khẩu từ 12 đến 128 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.') }}</p>
+                                <x-text-input name="password_confirmation" type="password" minlength="12" maxlength="128" class="mt-2" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required />
                                 <button class="btn-secondary mt-2">Đổi mật khẩu</button>
                             </form>
                             @unless($user->isAdmin())

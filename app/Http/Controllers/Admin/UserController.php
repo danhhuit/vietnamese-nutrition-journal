@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 final class UserController extends Controller
@@ -42,7 +43,7 @@ final class UserController extends Controller
     public function updatePassword(Request $request, User $user): RedirectResponse
     {
         abort_unless($request->user()->isAdmin(), 403);
-        $data = $request->validate(['password' => ['required', 'string', 'min:12', 'confirmed']]);
+        $data = $request->validate(['password' => ['required', 'confirmed', Password::defaults()]]);
         $user->update(['password' => $data['password']]);
 
         return back()->with('status', __('Đã đổi mật khẩu người dùng.'));
