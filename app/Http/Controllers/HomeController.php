@@ -13,6 +13,7 @@ use App\Services\CatalogDiscovery;
 use App\Services\NutritionCalculator;
 use App\Services\NutritionSummary;
 use App\Services\RecommendationService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -114,7 +115,7 @@ final class HomeController extends Controller
     {
         $food->increment('viewed_count');
         $food->loadCount('favorites');
-        $food->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $food)->exists() ?? false;
+        $food->setAttribute('is_favorited', $request->user()?->favorites()->whereMorphedTo('favoritable', $food)->exists() ?? false);
 
         return view('catalog.food', ['food' => $food->load('foodGroup'), 'units' => ServingUnit::whereIn('applies_to', ['food', 'both'])->get()]);
     }
@@ -145,7 +146,7 @@ final class HomeController extends Controller
         $grams = max(1, $request->float('grams', (float) $dish->serving_grams));
         $userAllergies = $request->user()?->healthProfile?->allergies?->modelKeys() ?? [];
 
-        $dish->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $dish)->exists() ?? false;
+        $dish->setAttribute('is_favorited', $request->user()?->favorites()->whereMorphedTo('favoritable', $dish)->exists() ?? false);
 
         return view('catalog.dish', ['dish' => $dish, 'grams' => $grams, 'nutrition' => $dish->scaled($grams), 'units' => ServingUnit::whereIn('applies_to', ['dish', 'both'])->get(), 'hasAllergy' => $dish->allergies->whereIn('id', $userAllergies)->isNotEmpty()]);
     }
@@ -171,13 +172,13 @@ final class HomeController extends Controller
     public function restaurant(Request $request, Restaurant $restaurant, CatalogDiscovery $catalog): View
     {
         $restaurant->load(['dishes' => fn ($q) => $q->wherePivot('is_available', true)])->loadCount('favorites');
-        $restaurant->is_favorited = $request->user()?->favorites()->whereMorphedTo('favoritable', $restaurant)->exists() ?? false;
+        $restaurant->setAttribute('is_favorited', $request->user()?->favorites()->whereMorphedTo('favoritable', $restaurant)->exists() ?? false);
         $catalog->loadFavorites($restaurant->dishes, $request->user());
 
         return view('catalog.restaurant', compact('restaurant'));
     }
 
-    private function rankCatalogSearch(\Illuminate\Database\Eloquent\Builder $query, Request $request, CatalogDiscovery $catalog): void
+    private function rankCatalogSearch(Builder $query, Request $request, CatalogDiscovery $catalog): void
     {
         if ($request->filled('q')) {
             $catalog->matchName($query, $request->string('q')->toString());

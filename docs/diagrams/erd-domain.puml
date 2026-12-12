@@ -1,0 +1,180 @@
+@startuml
+!include style.puml
+title ERD NGHIỆP VỤ — DANH MỤC, HỒ SƠ VÀ NHẬT KÝ
+hide circle
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 35
+
+entity "users" as USERS {
+  * id : BIGINT <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+  * name : VARCHAR(255)
+  * password : VARCHAR(255)
+  * role : VARCHAR(20)
+  * status : VARCHAR(20)
+}
+entity "health_profiles" as PROFILE {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK,UQ>>
+  birth_date : DATE
+  gender : VARCHAR(20)
+  height_cm : DECIMAL(6,2)
+  weight_kg : DECIMAL(6,2)
+  * activity_level : VARCHAR(30)
+  * goal : VARCHAR(30)
+  daily_calorie_target : DECIMAL(8,2)
+  water_target_ml : INTEGER
+}
+entity "allergy_tags" as ALLERGY {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(255) <<UQ>>
+  * slug : VARCHAR(255) <<UQ>>
+}
+entity "allergy_tag_health_profile" as PROFILE_ALLERGY {
+  * allergy_tag_id : BIGINT <<PK,FK>>
+  * health_profile_id : BIGINT <<PK,FK>>
+}
+entity "food_groups" as GROUPS {
+  * id : BIGINT <<PK>>
+  --
+  * name_vi : VARCHAR(255) <<UQ>>
+  * slug : VARCHAR(255) <<UQ>>
+}
+entity "foods" as FOODS {
+  * id : BIGINT <<PK>>
+  --
+  * food_group_id : BIGINT <<FK>>
+  * name : VARCHAR(255) <<UQ>>
+  * normalized_name : VARCHAR(255)
+  * calories : DECIMAL(8,2)
+  * protein_g : DECIMAL(8,2)
+  * fat_g : DECIMAL(8,2)
+  * carb_g : DECIMAL(8,2)
+  source : VARCHAR(255)
+}
+entity "serving_units" as UNITS {
+  * id : BIGINT <<PK>>
+  --
+  * name_vi : VARCHAR(255) <<UQ>>
+  * grams : DECIMAL(8,2)
+  * applies_to : VARCHAR(20)
+}
+entity "dishes" as DISHES {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(255) <<UQ>>
+  * serving_grams : DECIMAL(8,2)
+  * calories : DECIMAL(8,2)
+  * protein_g : DECIMAL(8,2)
+  * fat_g : DECIMAL(8,2)
+  * carb_g : DECIMAL(8,2)
+  data_source : VARCHAR(255)
+}
+entity "dish_food" as DISH_FOOD {
+  * dish_id : BIGINT <<PK,FK>>
+  * food_id : BIGINT <<PK,FK>>
+  --
+  * grams : DECIMAL(8,2)
+}
+entity "allergy_tag_dish" as DISH_ALLERGY {
+  * allergy_tag_id : BIGINT <<PK,FK>>
+  * dish_id : BIGINT <<PK,FK>>
+}
+entity "restaurants" as RESTAURANTS {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(255)
+  * address : VARCHAR(255)
+  * area : VARCHAR(255)
+  latitude : DECIMAL(10,7)
+  longitude : DECIMAL(10,7)
+  source_url : VARCHAR(255)
+}
+entity "dish_restaurant" as MENU {
+  * dish_id : BIGINT <<PK,FK>>
+  * restaurant_id : BIGINT <<PK,FK>>
+  --
+  * price : INTEGER
+  * is_available : BOOLEAN
+}
+entity "daily_logs" as LOGS {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * logged_on : DATE
+  (user_id, logged_on) : UNIQUE
+}
+entity "food_log_entries" as ENTRIES {
+  * id : BIGINT <<PK>>
+  --
+  * daily_log_id : BIGINT <<FK>>
+  food_id : BIGINT <<FK,nullable>>
+  dish_id : BIGINT <<FK,nullable>>
+  restaurant_id : BIGINT <<FK,nullable>>
+  * meal_type : VARCHAR(20)
+  item_name : VARCHAR(255)
+  * quantity : DECIMAL(7,2)
+  * serving_grams : DECIMAL(8,2)
+  * calories : DECIMAL(8,2)
+  * protein_g / fat_g / carb_g : DECIMAL(8,2)
+}
+entity "water_logs" as WATER {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * logged_on : DATE
+  * amount_ml : INTEGER
+}
+entity "weight_entries" as WEIGHT {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * recorded_on : DATE
+  * weight_kg : DECIMAL(6,2)
+  (user_id, recorded_on) : UNIQUE
+}
+entity "favorites" as FAVORITES {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * favoritable_type : VARCHAR(255)
+  * favoritable_id : BIGINT
+  (user_id, type, id) : UNIQUE
+}
+
+USERS ||--o| PROFILE
+PROFILE ||--o{ PROFILE_ALLERGY
+ALLERGY ||--o{ PROFILE_ALLERGY
+ALLERGY ||--o{ DISH_ALLERGY
+DISHES ||--o{ DISH_ALLERGY
+GROUPS ||--o{ FOODS
+FOODS ||--o{ DISH_FOOD
+DISHES ||--o{ DISH_FOOD
+DISHES ||--o{ MENU
+RESTAURANTS ||--o{ MENU
+USERS ||--o{ LOGS
+LOGS ||--o{ ENTRIES
+FOODS |o--o{ ENTRIES
+DISHES |o--o{ ENTRIES
+RESTAURANTS |o--o{ ENTRIES
+USERS ||--o{ WATER
+USERS ||--o{ WEIGHT
+USERS ||--o{ FAVORITES
+
+note right of FAVORITES
+  favoritable_type + favoritable_id là quan hệ đa hình;
+  CSDL không có FK đến foods / dishes / restaurants.
+end note
+note bottom of ENTRIES
+  Khi ghi món, ứng dụng chụp tên và giá trị dinh dưỡng.
+  food_id, dish_id, restaurant_id có thể NULL khi bản gốc bị xóa.
+end note
+note bottom of UNITS
+  Đơn vị khẩu phần là danh mục độc lập.
+  Bảng hiện không có FK từ food_log_entries.
+end note
+@enduml

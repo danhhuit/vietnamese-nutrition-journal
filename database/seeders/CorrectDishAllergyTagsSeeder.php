@@ -55,8 +55,8 @@ final class CorrectDishAllergyTagsSeeder extends Seeder
 
             $this->command?->info(
                 'Đã cập nhật nhãn dị ứng cho '
-                    . $dishes->count()
-                    . ' món ăn.'
+                    .$dishes->count()
+                    .' món ăn.'
             );
         });
     }

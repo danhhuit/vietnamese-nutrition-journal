@@ -1,0 +1,66 @@
+@startuml
+!include style.puml
+title TRÌNH TỰ — TÌM QUÁN QUANH VỊ TRÍ VÀ DỰ PHÒNG
+autonumber
+actor "Người dùng" as User
+boundary "Trình duyệt" as Browser
+control "GooglePlacesController" as Controller
+collections "Cache 20 phút" as Cache
+control "NearbyPlacesService" as Service
+participant "Geoapify Places" as Geo
+participant "Google Places" as Google
+database "MySQL: restaurants" as DB
+
+User -> Browser : Bấm dùng vị trí hiện tại
+Browser -> User : Xin quyền GPS
+alt Không cấp quyền / GPS không khả dụng
+  Browser --> User : Hướng dẫn cấp quyền, không gọi API
+else Có tọa độ
+  Browser -> Controller : GET /restaurants/google?latitude&longitude&radius&preference&dish
+  activate Controller
+  Controller -> Controller : Validate tọa độ / bán kính / nhu cầu
+  alt Chưa cấu hình API key
+    Controller --> Browser : Trang hướng dẫn cấu hình, danh sách rỗng
+    Browser --> User : Thông báo chưa bật tìm trực tiếp
+  else Có ít nhất một API key
+  Controller -> Service : nearby(latitude, longitude, radius, preference, dish)
+  activate Service
+  Service -> Cache : Tìm khóa theo tọa độ làm tròn + nhu cầu
+  alt Cache còn hiệu lực
+    Cache --> Service : Danh sách quán
+  else Cache trống
+    alt Có GEOAPIFY_API_KEY
+      Service -> Geo : Places API
+      alt Geoapify trả kết quả
+        Geo --> Service : Quán quanh vị trí
+      else Geoapify lỗi và có Google key
+        Geo --> Service : 401 / 403 / 429 / timeout
+        Service -> Google : Nearby Search
+        Google --> Service : Quán quanh vị trí
+      end
+    else Chỉ có GOOGLE_PLACES_API_KEY
+      Service -> Google : Nearby Search
+      Google --> Service : Quán quanh vị trí
+    end
+    Service -> Cache : Lưu kết quả thành công 20 phút
+  end
+  alt Cache / nhà cung cấp thành công
+    Service --> Controller : places[]
+    Controller --> Browser : HTML danh sách kết quả
+    Browser --> User : Hiển thị quán và địa chỉ
+  else Các nhà cung cấp khả dụng đều lỗi
+    Service --> Controller : RuntimeException
+    Controller -> DB : Lấy tối đa 12 quán theo tên
+    DB --> Controller : Quán tham khảo
+    Controller --> Browser : HTML + thông báo nguồn dự phòng
+    Browser --> User : Hiển thị quán tham khảo
+  end
+  deactivate Service
+  end
+  deactivate Controller
+end
+note over Controller,DB
+  Route có middleware throttle 30 yêu cầu/phút.
+  Tọa độ người dùng không được lưu vào bảng nghiệp vụ.
+end note
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+!include style.puml
+title TRÌNH TỰ — GỢI Ý MÓN THEO CALO CÒN LẠI
+autonumber
+actor "Người dùng" as User
+boundary "Trang gợi ý" as UI
+control "Middleware nutrition.user" as Guard
+control "HomeController" as Home
+control "NutritionSummary" as Summary
+control "RecommendationService" as Reco
+database "MySQL" as DB
+
+User -> UI : Mở /suggestions
+UI -> Guard : GET /suggestions
+Guard -> Home : suggestions(request)
+activate Home
+Home -> DB : Tải hoặc tạo daily_log hôm nay
+DB --> Home : log + entries
+Home -> Summary : totals(log)
+Summary --> Home : Kcal đã nạp
+Home -> DB : Đọc health_profile.daily_calorie_target
+DB --> Home : Hạn mức hoặc rỗng
+Home -> Home : remaining = max(0, target - kcal đã nạp)\n(target mặc định 2000 nếu chưa có)
+Home -> Reco : forUser(user, remaining, goal, 24)
+activate Reco
+Reco -> DB : Lấy hồ sơ + dị ứng
+DB --> Reco : Mục tiêu và allergy_tag_ids
+Reco -> DB : Lọc món theo kcal, mục tiêu, loại trừ dị ứng;\neager load restaurants đang bán
+DB --> Reco : Tối đa 24 món
+Reco --> Home : Danh sách gợi ý
+deactivate Reco
+Home --> UI : View món và calo còn lại
+UI --> User : Hiển thị gợi ý / trạng thái trống
+deactivate Home
+@enduml

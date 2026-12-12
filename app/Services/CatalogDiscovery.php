@@ -7,6 +7,7 @@ use App\Models\Dish;
 use App\Models\Food;
 use App\Models\Restaurant;
 use App\Models\User;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ final class CatalogDiscovery
 
         if (config('catalog_features.show_share_stats') && ! ($query->getModel() instanceof Food)) {
             $table = $query->getModel()->getTable();
-            $path = $query->getConnection()->getDriverName() === 'sqlite'
+            $path = self::connectionFor($query)->getDriverName() === 'sqlite'
                 ? '(? || '.$table.'.id)'
                 : 'concat(?, '.$table.'.id)';
             $query->addSelect([
@@ -53,7 +54,7 @@ final class CatalogDiscovery
     {
         $term = self::foldVietnamese(trim($term));
         $pattern = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
-        $connection = $query->getConnection();
+        $connection = self::connectionFor($query);
         $field = match ($connection->getDriverName()) {
             'sqlite' => 'catalog_fold(name)',
             'mysql', 'mariadb' => "(replace(lower(convert(name using utf8mb4)), 'đ', 'd') collate utf8mb4_unicode_ci)",
@@ -72,6 +73,16 @@ final class CatalogDiscovery
     private static function foldVietnamese(string $value): string
     {
         return strtolower(Str::ascii($value, 'vi'));
+    }
+
+    private static function connectionFor(Builder $query): Connection
+    {
+        $connection = $query->getConnection();
+        if (! $connection instanceof Connection) {
+            throw new \LogicException('Catalog search requires a Laravel database connection.');
+        }
+
+        return $connection;
     }
 
     public function sort(Builder $query, string $sort, array $options): Builder

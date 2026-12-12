@@ -1,0 +1,64 @@
+@startuml
+!include style.puml
+title TRÌNH TỰ — QUẢN TRỊ BẢO TRÌ VÀ SAO LƯU
+autonumber
+actor "Quản trị viên" as Admin
+boundary "Giao diện quản trị" as UI
+control "Middleware auth + active + admin" as Guard
+control "SystemController" as Controller
+control "DatabaseBackupService" as Backup
+database "MySQL" as DB
+collections "Storage/app/private/backups" as File
+
+Admin -> UI : Mở /admin/system
+UI -> Guard : GET /admin/system
+alt Không có quyền admin
+  Guard --> UI : 403
+else Có quyền
+  Guard -> Controller : index()
+  Controller -> DB : Đọc settings bảo trì
+  Controller -> Backup : files()
+  Backup -> File : Liệt kê bản sao JSON
+  File --> Backup : Danh sách file
+  Backup --> Controller : Danh sách backup
+  Controller --> UI : Trang cài đặt hệ thống
+end
+
+group Bật hoặc tắt bảo trì
+  Admin -> UI : Chọn trạng thái và thông điệp
+  UI -> Guard : PUT /admin/system/maintenance
+  Guard -> Controller : maintenance(request)
+  Controller -> DB : UPSERT settings: maintenance_enabled / message
+  Controller --> UI : Thông báo đã cập nhật
+end
+
+group Tạo bản sao lưu
+  Admin -> UI : Bấm tạo backup
+  UI -> Guard : POST /admin/system/backup
+  Guard -> Controller : backup()
+  Controller -> Backup : create()
+  Backup -> DB : Đọc các bảng nghiệp vụ
+  DB --> Backup : Dữ liệu
+  Backup -> File : Ghi JSON định dạng nutrition-diary-backup
+  File --> Backup : Tên file
+  Backup --> Controller : Hoàn tất
+  Controller --> UI : Thông báo và danh sách mới
+end
+
+group Phục hồi sau khi nhập RESTORE
+  Admin -> UI : Tải JSON + nhập RESTORE
+  UI -> Guard : POST /admin/system/restore
+  Guard -> Controller : restore(request)
+  Controller -> Backup : restore(uploaded file)
+  Backup -> Backup : Xác thực format, version, đủ bảng, có admin
+  alt Tệp không hợp lệ
+    Backup --> Controller : ValidationException
+    Controller --> UI : Hiển thị lỗi
+  else Hợp lệ
+    Backup -> DB : Transaction: xóa và chèn lại dữ liệu
+    DB --> Backup : Commit
+    Backup --> Controller : Thành công
+    Controller --> UI : Redirect + thông báo
+  end
+end
+@enduml

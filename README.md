@@ -1,10 +1,16 @@
 # Nhật ký dinh dưỡng & Gợi ý quán ăn món Việt
 
-![Laravel](https://img.shields.io/badge/Laravel-13-red) ![PHP](https://img.shields.io/badge/PHP-8.4.1%2B-blue) ![Tests](https://img.shields.io/badge/tests-PHPUnit-green)
+![Laravel](https://img.shields.io/badge/Laravel-13-red) ![PHP](https://img.shields.io/badge/PHP-8.3%2B-blue) ![Tests](https://img.shields.io/badge/tests-PHPUnit-green)
 
 Tài liệu: [Laravel](https://laravel.com/docs) · [Geoapify Places API](https://apidocs.geoapify.com/docs/places/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Alpine.js](https://alpinejs.dev/start-here)
 
 Ngôn ngữ giao diện: 🇻🇳 Tiếng Việt · 🇬🇧 English. Điều hướng, thông báo nghiệp vụ, cảnh báo dinh dưỡng và nhãn báo cáo PDF có bản dịch tương ứng; tên riêng và tên món trong dữ liệu được giữ nguyên.
+
+## Sơ đồ phục vụ báo cáo và phản biện
+
+[Bộ sơ đồ UML/ERD](docs/diagrams/README.md) có **2 Use Case Diagram**, **5 Sequence Diagram** và **2 phần ERD** dựa trên routes, controller/service và migrations của mã hiện tại. Mỗi sơ đồ có nguồn PlantUML chỉnh sửa được, SVG vector và PNG; toàn bộ dùng màu đơn sắc và font Segoe UI. Xem [hướng dẫn chạy và nâng cấp đầy đủ](docs/HUONG_DAN_CHAY.md) trước khi chạy lệnh có tác động đến database.
+
+**Mã mới nhất đã đối chiếu ngày 12/12/2026:** cập nhật từ `origin/main` tại `eb8e85f` trước khi tạo bộ sơ đồ. Phân quyền hiện hành chỉ gồm `user` và `admin` qua `users.role`; `permission_groups` là bảng tương thích dữ liệu cũ, không còn menu nhóm quyền hoạt động.
 
 ## Cập nhật vận hành tháng 12/2026
 
@@ -33,7 +39,7 @@ Nguyễn Quốc An kiểm tra bản cập nhật trên Windows với Laragon, x�
 
 ## Công nghệ
 
-- PHP 8.4.1+, Laravel 13, MySQL 8/MariaDB tương thích.
+- PHP 8.3+, Laravel 13, MySQL 8/MariaDB tương thích.
 - Blade, Tailwind CSS 4, Alpine.js, Chart.js.
 - DomPDF để xuất báo cáo.
 - PHPUnit, Laravel Pint và Larastan/PHPStan.
@@ -100,7 +106,7 @@ Hãy đổi mật khẩu nếu dùng ngoài môi trường trình diễn cục b
 
 - Laragon đang chạy MySQL trên `127.0.0.1:3306`.
 - Tài khoản MySQL mặc định: `root`, mật khẩu rỗng. Nếu máy đã đổi mật khẩu root, cập nhật `DB_PASSWORD` trong `.env` hoặc dùng `Menu > MySQL > Reset root password` của Laragon.
-- PHP 8.4.1+, Composer 2, Node.js 22+ và npm.
+- PHP 8.3+, Composer 2, Node.js 20.17+ (khuyến nghị 22 LTS) và npm.
 
 ### 2. Cài dependency và môi trường
 
@@ -109,7 +115,8 @@ Mở Laragon Terminal hoặc PowerShell:
 ```powershell
 cd D:\lap-trinh-ma-nguon-mo\src
 composer install
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Chỉ chạy lần đầu, khi APP_KEY trong .env đang rỗng:
 php artisan key:generate
 npm ci
 npm run build
@@ -128,6 +135,8 @@ GEOAPIFY_API_KEY=
 GOOGLE_PLACES_API_KEY=
 ```
 
+Nếu dùng `php artisan serve`, đặt `APP_URL=http://127.0.0.1:8000` trong `.env`. Nếu dùng virtual host Laragon, giữ tên miền `.test` trỏ vào `src/public`. Không tạo lại `APP_KEY` hoặc ghi đè `.env` khi cập nhật dự án đã có dữ liệu.
+
 Để bật tìm quán quanh vị trí hiện tại, tạo project miễn phí tại [Geoapify My Projects](https://myprojects.geoapify.com/), sao chép key vào `GEOAPIFY_API_KEY`, rồi chạy `php artisan config:clear`. Ứng dụng ưu tiên Geoapify; `GOOGLE_PLACES_API_KEY` chỉ là phương án dự phòng nếu chưa cấu hình Geoapify. Cả hai key chỉ được dùng phía server, không đưa vào JavaScript hay commit `.env`.
 
 Geoapify Free hiện có hạn mức theo ngày và yêu cầu hiển thị ghi công Geoapify/nguồn dữ liệu; giao diện kết quả đã có dòng ghi công này. Nếu Geoapify trả `401/403`, kiểm tra key đã sao chép đầy đủ và restriction của key. Nếu trả `429`, kiểm tra Usage & statistics hoặc chờ hạn mức ngày mới.
@@ -137,10 +146,11 @@ Nếu dùng Google và nhận `403 PERMISSION_DENIED`, kiểm tra trong đúng p
 ### 3. Tạo database, migration và seed tự động
 
 ```powershell
-php artisan nutrition:install --fresh
+php artisan config:clear
+php artisan nutrition:install
 ```
 
-Lệnh trên tự tạo database UTF-8 nếu chưa tồn tại, chạy toàn bộ migration và nạp dữ liệu mẫu. Tùy chọn `--fresh` sẽ xóa các bảng hiện có trong đúng database trước khi tạo lại.
+Lệnh trên tự tạo database UTF-8 nếu chưa tồn tại, chạy toàn bộ migration và nạp dữ liệu mẫu. **Chỉ dùng khi database mới và rỗng** vì Seeder tạo bản ghi mẫu mới, không thiết kế để chạy lặp trên dữ liệu đang có. Tùy chọn `--fresh` xóa mọi bảng hiện có; chỉ dùng khi cố ý đặt lại database demo.
 
 Có thể dùng lệnh Laravel chuẩn tương đương sau khi database đã tồn tại:
 
@@ -156,15 +166,15 @@ php artisan serve
 
 Mở `http://127.0.0.1:8000`. Nếu đã tạo virtual host Laragon trỏ document root đến thư mục `public`, dùng địa chỉ trong `APP_URL`.
 
-Sau khi kéo mã mới về máy đã có database, chạy `php artisan migrate` để tạo bảng thông báo. Sau đó dùng `/login` cho người dùng và `/login/admin` cho quản trị. Cần bật JavaScript để mở menu Admin, slider và chuông thông báo.
+Sau khi kéo mã mới về máy đã có database, chạy `git pull --ff-only origin main`, `composer install`, `npm ci`, `npm run build`, `php artisan config:clear` và **`php artisan migrate`**. Không chạy `nutrition:install`, `migrate:fresh` hoặc Seeder trên database đang dùng. Sau đó dùng `/login` cho người dùng và `/login/admin` cho quản trị. Cần bật JavaScript để mở menu Admin, slider và chuông thông báo.
 
-Nếu cấu hình `MAIL_MAILER=smtp`, mở thêm **một terminal chạy song song** để xử lý hàng đợi email xác minh và đặt lại mật khẩu:
+Vì email xác minh và đặt lại mật khẩu đã đưa vào database queue, mở thêm **một terminal chạy song song** khi cần nhận email, kể cả lúc `MAIL_MAILER=log`:
 
 ```powershell
 php artisan queue:work
 ```
 
-Giữ terminal này chạy khi thử các chức năng gửi email. Với `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log`.
+Giữ terminal này chạy khi thử các chức năng gửi email. Với `MAIL_MAILER=log`, worker xử lý job rồi ghi nội dung email vào `storage/logs/laravel.log`; SMTP thật chỉ cần khi muốn gửi ra hộp thư.
 
 Khi phát triển giao diện:
 
@@ -188,7 +198,7 @@ npm audit
 npm run build
 ```
 
-Kết quả xác minh sau cập nhật giao diện ngày 08/12/2026: 71 test, 347 assertion, 0 lỗi Larastan, 0 advisory Composer và 0 vulnerability npm. Build frontend và Laravel Pint đều đạt. Bản chụp kiểm tra giao diện được lưu cục bộ trong `storage/app/ui-review` (thư mục này không được commit). Laravel/Symfony đã được nâng phiên bản trong `composer.lock` để khắc phục cảnh báo bảo mật phát hiện ngày 07/12/2026.
+Kết quả xác minh ngày 12/12/2026: 91 test đạt với 666 assertion; Larastan và Laravel Pint đạt; `composer audit` không còn advisory, `npm audit` không có vulnerability; build frontend đạt. `composer.lock` đã cập nhật Laravel Framework từ 13.45.0 lên 13.46.0 cùng các phụ thuộc tương thích để khắc phục cảnh báo bảo mật. Composer khóa nền tảng PHP 8.3 để các gói Symfony được chọn tương thích với yêu cầu PHP 8.3 của dự án.
 
 ## Cấu trúc dữ liệu
 

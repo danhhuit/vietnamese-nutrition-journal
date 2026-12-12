@@ -30,15 +30,20 @@ final class CatalogDiscoveryController extends Controller
             $matches = $catalog->matchName($model::query()->select($model === Restaurant::class ? ['id', 'name', 'area'] : ['id', 'name', 'calories']), $term)
                 ->withCount('favorites')->orderBy('name_rank')->orderByDesc('favorites_count')->orderBy('name')->orderBy('id')->limit(8)->get();
             foreach ($matches as $match) {
+                $name = (string) $match->getAttribute('name');
                 $items->push([
-                    'name' => $match->name,
+                    'name' => $name,
                     'type' => $type,
-                    'label' => __(match ($type) { 'dish' => 'Món ăn', 'food' => 'Thực phẩm', default => 'Quán ăn' }),
-                    'url' => route(match ($type) { 'dish' => 'dishes.show', 'food' => 'foods.show', default => 'restaurants.show' }, $match, absolute: false),
-                    'description' => $type === 'restaurant' ? $match->area : round((float) $match->calories).' kcal'.($type === 'food' ? ' / 100 g' : ''),
-                    'rank' => $match->name_rank,
-                    'favorites' => $match->favorites_count,
-                    'length' => mb_strlen($match->name),
+                    'label' => __(match ($type) {
+                        'dish' => 'Món ăn', 'food' => 'Thực phẩm', default => 'Quán ăn'
+                    }),
+                    'url' => route(match ($type) {
+                        'dish' => 'dishes.show', 'food' => 'foods.show', default => 'restaurants.show'
+                    }, $match, absolute: false),
+                    'description' => $type === 'restaurant' ? $match->getAttribute('area') : round((float) $match->getAttribute('calories')).' kcal'.($type === 'food' ? ' / 100 g' : ''),
+                    'rank' => $match->getAttribute('name_rank'),
+                    'favorites' => $match->getAttribute('favorites_count'),
+                    'length' => mb_strlen($name),
                 ]);
             }
         }

@@ -1,0 +1,32 @@
+' Shared print-friendly style: grayscale only, Segoe UI throughout.
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #202020
+skinparam shadowing false
+skinparam ArrowColor #414141
+skinparam ArrowFontColor #202020
+skinparam BorderColor #414141
+skinparam NoteBackgroundColor #F3F3F3
+skinparam NoteBorderColor #777777
+skinparam NoteFontColor #202020
+skinparam packageStyle rectangle
+skinparam rectangleBackgroundColor #F7F7F7
+skinparam rectangleBorderColor #555555
+skinparam rectangleFontColor #202020
+skinparam usecaseBackgroundColor #FAFAFA
+skinparam usecaseBorderColor #4A4A4A
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #303030
+skinparam actorFontColor #202020
+skinparam participantBackgroundColor #F3F3F3
+skinparam participantBorderColor #4A4A4A
+skinparam participantFontColor #202020
+skinparam sequenceLifeLineBorderColor #777777
+skinparam sequenceGroupBackgroundColor #F7F7F7
+skinparam sequenceGroupBorderColor #666666
+skinparam entityBackgroundColor #FAFAFA
+skinparam entityBorderColor #4A4A4A
+skinparam classAttributeFontColor #202020
+skinparam linetype ortho
+skinparam roundcorner 8

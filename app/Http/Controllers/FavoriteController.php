@@ -41,7 +41,7 @@ final class FavoriteController extends Controller
         $favorites->appends(['type' => $type, 'q' => $term]);
         $favorites->each(function ($favorite) {
             if ($favorite->favoritable) {
-                $favorite->favoritable->is_favorited = true;
+                $favorite->favoritable->setAttribute('is_favorited', true);
             }
         });
 

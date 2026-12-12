@@ -258,7 +258,7 @@ final class DatabaseSeeder extends Seeder
                 ['Bún Bò Huế Cô Như', '274/29 Võ Văn Tần, Bàn Cờ, TP. Hồ Chí Minh', 'Bàn Cờ', 'bun-bo-hue-co-nhu', 'Bún bò Huế'],
             ];
             foreach ($restaurantRows as [$name, $address, $area, $slug, $dishName]) {
-                $restaurant = Restaurant::create(['name' => $name, 'normalized_name' => Food::normalize($name), 'address' => $address, 'area' => $area, 'source_url' => 'https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/' . $slug, 'price_level' => 'budget', 'data_updated_at' => today()]);
+                $restaurant = Restaurant::create(['name' => $name, 'normalized_name' => Food::normalize($name), 'address' => $address, 'area' => $area, 'source_url' => 'https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/'.$slug, 'price_level' => 'budget', 'data_updated_at' => today()]);
                 if ($dish = $dishes->firstWhere('name', $dishName)) {
                     $restaurant->dishes()->attach($dish, ['price' => 0, 'is_available' => true]);
                 }

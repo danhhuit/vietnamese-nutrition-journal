@@ -1,0 +1,31 @@
+@startuml
+!include style.puml
+title TRÌNH TỰ — ĐĂNG KÝ VÀ GỬI THƯ XÁC MINH
+autonumber
+actor "Khách" as Guest
+boundary "Trang đăng ký" as UI
+control "RegisteredUserController" as Controller
+database "MySQL" as DB
+queue "Database queue" as Queue
+participant "Queue worker / Mailer" as Worker
+
+Guest -> UI : Nhập tên, email, mật khẩu
+UI -> Controller : POST /register (CSRF)
+activate Controller
+Controller -> Controller : Kiểm tra dữ liệu và email duy nhất
+alt Dữ liệu không hợp lệ
+  Controller --> UI : 422 / thông báo lỗi
+  UI --> Guest : Hiển thị lỗi tại biểu mẫu
+else Hợp lệ
+  Controller -> DB : INSERT users (mật khẩu đã băm)
+  DB --> Controller : user_id
+  Controller -> Queue : Event Registered → queued VerifyEmail
+  Controller -> Controller : Auth::login(user)
+  Controller --> UI : Redirect /dashboard
+  UI --> Guest : Hiển thị trang chủ người dùng
+  ... Bất đồng bộ ...
+  Queue -> Worker : Lấy job gửi xác minh
+  Worker -> Guest : Gửi email chứa URL ký số
+end
+deactivate Controller
+@enduml

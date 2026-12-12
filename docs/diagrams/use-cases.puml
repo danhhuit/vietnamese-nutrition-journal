@@ -1,0 +1,52 @@
+@startuml
+!include style.puml
+title CA SỬ DỤNG — KHÁCH VÀ NGƯỜI DÙNG
+left to right direction
+skinparam nodesep 36
+skinparam ranksep 42
+
+actor "Người truy cập" as Visitor
+actor "Khách chưa đăng nhập" as Guest
+actor "Người dùng" as User
+actor "Dịch vụ địa điểm\nGeoapify / Google" as Places
+
+rectangle "Hệ thống Nhật ký dinh dưỡng Việt" {
+  usecase "Đăng ký tài khoản" as UC_Register
+  usecase "Đăng nhập người dùng" as UC_LoginUser
+  usecase "Tra cứu thực phẩm / món Việt" as UC_Catalog
+  usecase "Xem thành phần và\nquy đổi khẩu phần" as UC_Nutrition
+  usecase "Tìm quán trong danh mục" as UC_Restaurant
+  usecase "Tìm quán quanh vị trí" as UC_Nearby
+  usecase "Tính BMI / BMR / TDEE" as UC_Calculate
+  usecase "Cập nhật hồ sơ thể trạng" as UC_Profile
+  usecase "Ghi nhật ký bữa ăn" as UC_Meal
+  usecase "Quy đổi dinh dưỡng\nkhẩu phần đã ăn" as UC_Convert
+  usecase "Tính tổng và cảnh báo\ndinh dưỡng" as UC_Summary
+  usecase "Ghi nước / cân nặng" as UC_Track
+  usecase "Xem gợi ý món" as UC_Recommend
+  usecase "Quản lý yêu thích" as UC_Favorite
+  usecase "Xem báo cáo / xuất PDF" as UC_Report
+  usecase "Xem thông báo" as UC_Notice
+}
+
+Guest --|> Visitor
+User --|> Visitor
+Guest -- UC_Register
+Guest -- UC_LoginUser
+Visitor -- UC_Catalog
+Visitor -- UC_Nutrition
+Visitor -- UC_Restaurant
+Visitor -- UC_Nearby
+Visitor -- UC_Calculate
+
+User -- UC_Profile
+User -- UC_Meal
+User -- UC_Track
+User -- UC_Recommend
+User -- UC_Favorite
+User -- UC_Report
+User -- UC_Notice
+Places -- UC_Nearby
+UC_Meal ..> UC_Convert : <<include>>
+UC_Recommend ..> UC_Summary : <<include>>
+@enduml

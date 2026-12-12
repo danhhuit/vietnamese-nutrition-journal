@@ -1,0 +1,42 @@
+@startuml
+!include style.puml
+title TRÌNH TỰ — GHI MÓN VÀ CẬP NHẬT DINH DƯỠNG
+autonumber
+actor "Người dùng" as User
+boundary "Alpine.js / fetch" as UI
+control "Middleware auth + active + nutrition.user" as Guard
+control "JournalController" as Journal
+database "MySQL" as DB
+control "NutritionSummary" as Summary
+
+User -> UI : Chọn món, bữa, lượng ăn và ngày
+UI -> Guard : POST /journal/entries (JSON + CSRF)
+activate Guard
+alt Chưa đăng nhập / bị khóa / sai vai trò
+  Guard --> UI : 401 / 403
+  UI --> User : Hiển thị lỗi phù hợp
+else Được phép
+  Guard -> Journal : store(request)
+  activate Journal
+  Journal -> Journal : Validate dish_id / food_id, meal_type, quantity
+  alt Dữ liệu không hợp lệ
+    Journal --> UI : 422 + lỗi trường nhập
+  else Hợp lệ
+    Journal -> DB : Tìm hoặc tạo daily_logs theo user_id + logged_on
+    DB --> Journal : daily_log
+    Journal -> DB : Lấy Dish hoặc Food
+    DB --> Journal : Giá trị dinh dưỡng gốc
+    Journal -> Journal : factor = serving_grams / base_grams × quantity
+    Journal -> DB : INSERT food_log_entries\n(snapshot tên, kcal, macro, natri, đường)
+    DB --> Journal : entry mới
+    Journal -> Summary : totals(log) + warnings(totals, target)
+    Summary -> DB : Đọc các entry của ngày
+    DB --> Summary : Dữ liệu đã ghi
+    Summary --> Journal : Tổng và cảnh báo
+    Journal --> UI : 201 JSON (entry, totals, progress, warnings)
+    UI --> User : Cập nhật thanh tiến độ không tải lại trang
+  end
+  deactivate Journal
+end
+deactivate Guard
+@enduml

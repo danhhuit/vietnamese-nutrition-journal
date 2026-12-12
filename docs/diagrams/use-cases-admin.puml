@@ -1,0 +1,40 @@
+@startuml
+!include style.puml
+title CA SỬ DỤNG — QUẢN TRỊ HỆ THỐNG
+left to right direction
+skinparam nodesep 42
+skinparam ranksep 48
+
+actor "Quản trị viên" as Admin
+
+rectangle "Cổng /admin của Nhật ký dinh dưỡng Việt" {
+  usecase "Đăng nhập quản trị" as Login
+  usecase "Xem tổng quan" as Dashboard
+  usecase "Quản lý thực phẩm,\nmón Việt, quán ăn" as Catalog
+  usecase "Quản lý danh mục\nnhóm / đơn vị / dị ứng" as Taxonomy
+  usecase "Quản lý tài khoản\nkhóa / mở / đặt mật khẩu" as Accounts
+  usecase "Cấu hình công thức" as Settings
+  usecase "Xem nhật ký thao tác" as Activity
+  usecase "Bật / tắt bảo trì" as Maintenance
+  usecase "Sao lưu dữ liệu" as Backup
+  usecase "Phục hồi dữ liệu" as Restore
+  usecase "Xem thông báo" as Notice
+}
+
+Admin -- Login
+Admin -- Dashboard
+Admin -- Catalog
+Admin -- Taxonomy
+Admin -- Accounts
+Admin -- Settings
+Admin -- Activity
+Admin -- Maintenance
+Admin -- Backup
+Admin -- Restore
+Admin -- Notice
+
+note right of Restore
+  Phục hồi yêu cầu file JSON đúng định dạng,
+  từ khóa RESTORE và ít nhất một tài khoản admin.
+end note
+@enduml
