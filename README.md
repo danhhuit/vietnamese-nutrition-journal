@@ -133,6 +133,8 @@ Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`,
 
 ### Kịch bản demo 12–15 phút
 
+Xem [lời thuyết trình đầy đủ và câu hỏi phản biện theo từng phần](docs/KICH_BAN_THUYET_TRINH.md) để chuẩn bị nội dung nói, thao tác trên màn hình và phương án khi dịch vụ ngoài không sẵn sàng.
+
 Chuẩn bị: mở hai terminal web/queue như trên, mở `http://127.0.0.1:8000`, kiểm tra tài khoản mẫu còn đăng nhập bằng mật khẩu ban đầu hoặc dùng mật khẩu đã đổi. Bản dữ liệu cục bộ hiện có 51 thực phẩm, 31 món, 16 quán, 18 tài khoản và nhật ký mẫu; số lượng có thể thay đổi khi nạp thêm dữ liệu. Chỉ các tài khoản demo được nạp sẵn mới có dữ liệu lịch sử. Trình bày rõ số liệu tương tác và nhật ký có gắn nhãn mô phỏng.
 
 | Thứ tự | Vai trò / màn hình | Thao tác trình diễn và điều cần nói |
