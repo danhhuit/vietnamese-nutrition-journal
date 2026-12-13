@@ -73,11 +73,15 @@ Mở hai terminal để chạy ứng dụng và worker xử lý email xác minh,
 
 ```powershell
 # Terminal 1
+cd D:\lap-trinh-ma-nguon-mo\src
 php artisan serve --host=127.0.0.1 --port=8000
 
 # Terminal 2
+cd D:\lap-trinh-ma-nguon-mo\src
 php artisan queue:work --tries=3
 ```
+
+MySQL của Laragon phải đang chạy trước hai lệnh trên. Nếu cổng 8000 đã có web server của dự án, mở trang trực tiếp thay vì chạy thêm một tiến trình trùng cổng. Chỉ chạy `npm run build` khi vừa sửa mã giao diện; không cần `migrate:fresh --seed` để khởi động lại database đang có dữ liệu.
 
 Truy cập [http://127.0.0.1:8000](http://127.0.0.1:8000). Người dùng đăng nhập tại `/login`; quản trị viên đăng nhập tại `/login/admin`. Các ô mật khẩu có nút hình con mắt để hiện/ẩn ký tự. Khi dùng `MAIL_MAILER=log`, nội dung email được ghi vào `storage/logs/laravel.log` sau khi worker xử lý. Để gửi liên kết đặt lại mật khẩu đến hộp thư thật, xem [cấu hình Gmail SMTP và App Password](docs/HUONG_DAN_CHAY.md#7-gửi-email-khôi-phục-mật-khẩu-qua-gmail). Dòng `DONE` của `queue:work` xác nhận job gửi đã xử lý thành công, không xác nhận thư đã vào Inbox; hãy kiểm tra đúng địa chỉ nhận, mục Spam và thư trả về. Địa chỉ nhận phải thuộc một tài khoản đã đăng ký trong ứng dụng; `MAIL_FROM_ADDRESS` chỉ là địa chỉ gửi.
 
@@ -126,6 +130,28 @@ php artisan db:seed --class=DemoEngagementSeeder
 Seeder không chạy trong `APP_ENV=production`. Chạy lại trong cùng ngày không nhân đôi các bản ghi demo; những ngày sau, seeder bổ sung ngày mới để duy trì khoảng dữ liệu gần đây. Không dùng lệnh này trên môi trường chứa dữ liệu thật.
 
 Nếu database cục bộ đã có các email cũ dạng `demo-XX@example.test`, seeder đổi **chính những tài khoản đó** sang tên/email ở bảng trên, giữ nguyên ID và lịch sử. Chạy lại `DemoEngagementSeeder` **không ghi đè mật khẩu đã được đổi**; chỉ `migrate:fresh --seed` tạo lại tài khoản và mật khẩu ban đầu.
+
+### Kịch bản demo 12–15 phút
+
+Chuẩn bị: mở hai terminal web/queue như trên, mở `http://127.0.0.1:8000`, kiểm tra tài khoản mẫu còn đăng nhập bằng mật khẩu ban đầu hoặc dùng mật khẩu đã đổi. Bản dữ liệu cục bộ hiện có 51 thực phẩm, 31 món, 16 quán, 18 tài khoản và nhật ký mẫu; số lượng có thể thay đổi khi nạp thêm dữ liệu. Chỉ các tài khoản demo được nạp sẵn mới có dữ liệu lịch sử. Trình bày rõ số liệu tương tác và nhật ký có gắn nhãn mô phỏng.
+
+| Thứ tự | Vai trò / màn hình | Thao tác trình diễn và điều cần nói |
+| --- | --- | --- |
+| 1 | Khách, `/` | Giới thiệu mục tiêu ứng dụng, slide món Việt, điều hướng và chế độ sáng/tối. |
+| 2 | Khách, `/foods` | Tìm **Gạo tẻ**; lọc, xem số kết quả và giá trị dinh dưỡng trên 100 g, chỉ rõ nguồn dữ liệu hoặc nhãn ước tính. |
+| 3 | Khách, `/dishes` | Tìm **Phở bò** hoặc **Bún bò Huế**; xem khẩu phần, quy đổi gram, thành phần và nơi có món. |
+| 4 | Khách, `/calculator` | Nhập số đo mẫu để giải thích BMI, BMR, TDEE và tỷ lệ macro. |
+| 5 | Người dùng, `/login` | Đăng nhập `user@dinhduong.test`; mở hồ sơ thể trạng, nêu mục tiêu calo và giới hạn dinh dưỡng cá nhân. |
+| 6 | Người dùng, `/suggestions` | Xem gợi ý theo calo còn lại và mục tiêu; giải thích kết quả thay đổi theo nhật ký trong ngày. |
+| 7 | Người dùng, `/journal` | Ghi nhanh một món vào một trong bốn bữa, thêm nước, xem thanh tiến độ cập nhật; xem các ngày đã có dữ liệu mẫu. |
+| 8 | Người dùng, `/favorites` và `/reports` | Lưu món yêu thích, xem biểu đồ 7–28 ngày và tải PDF trong giới hạn tối đa 90 ngày mỗi lần. Chỉ rõ bản ghi demo không phải dữ liệu sức khỏe thật. |
+| 9 | Người dùng, `/restaurants/google` | Cấp quyền vị trí, chọn bán kính rồi tìm quán gần đây. Nếu API ngoài lỗi hoặc chưa có key, giới thiệu danh sách quán tham khảo và thông báo fallback. |
+| 10 | Admin, `/login/admin` | Đăng xuất user, đăng nhập `admin@dinhduong.test`; mở menu ba gạch, xem dashboard và số liệu mẫu có nhãn. |
+| 11 | Admin, `/admin/users` | Lọc theo trạng thái; chỉ ra nhãn xanh **Đang hoạt động** và đỏ **Đã khóa**. Mở một tài khoản, xem nhật ký; có thể mở khóa tài khoản mẫu nếu cần thử đăng nhập. |
+| 12 | Admin, `/admin/foods`, `/admin/dishes`, `/admin/restaurants` | Thử bộ lọc theo nhóm/nguồn gốc/kcal, đặc tính món và khu vực/giá; mở màn hình sửa để cho thấy quyền quản lý danh mục. |
+| 13 | Admin, `/admin/activity` và `/admin/system` | Lọc nhật ký thao tác, giới thiệu chức năng sao lưu và bảo trì. Chỉ bật bảo trì nếu cần minh họa, rồi tắt ngay trước khi kết thúc. |
+
+Luồng email đặt lại mật khẩu là phần demo tùy chọn: chỉ thử với tài khoản đã đăng ký bằng email thật có thể nhận thư, `MAIL_MAILER=smtp` hợp lệ và queue worker đang chạy. Email demo đuôi `.test` không dùng để kiểm tra giao thư thật.
 
 ## Cấu hình tùy chọn
 
